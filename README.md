@@ -91,12 +91,8 @@ Esta versión de InventoryAPP incluye las siguientes modificaciones respecto al 
 ## Créditos
 
 - Proyecto original: [parzibyte](https://parzibyte.me)
-- Modificaciones: [EmilioRXD](https://github.com/EmilioRXD)
+- Modificaciones: [HERRER4-1](https://github.com/HERRER4-1)
 
 ## Licencia
 
 Este proyecto está bajo la Licencia incluida en el archivo LICENSE.
-
----
-
-Para más información o soporte, contacte a: emil99.444.rodriguez@gmail.com
