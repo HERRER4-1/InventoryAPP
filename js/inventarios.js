@@ -132,7 +132,7 @@ function agregar_piezas(numero_piezas, id_producto) {
 
 
 function consultar_producto(codigo_producto) {
-    $.post('./modulos/inventario/consultar_producto.php', {codigo_producto: codigo_producto}, function (respuesta) {
+    $.post('./modulos/inventario/consultar_producto.php', { codigo_producto: codigo_producto }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         ayudante_cantidad = respuesta.cantidad;
         llenar_formulario_para_editar(respuesta);
@@ -141,7 +141,7 @@ function consultar_producto(codigo_producto) {
 
 
 function consultar_cantidad_producto() {
-    $.post('./modulos/inventario/consultar_cantidad_producto.php', {rowid: id_temporal_ayudante}, function (cantidad) {
+    $.post('./modulos/inventario/consultar_cantidad_producto.php', { rowid: id_temporal_ayudante }, function (cantidad) {
         cantidad = JSON.parse(cantidad);
         console.log('cantidad ', cantidad);
         ayudante_cantidad = cantidad;
@@ -192,18 +192,18 @@ function escuchar_elementos() {
     $("#porcentaje_utilidad").keyup(function () {
         pCompra = $("#precio_compra").val();
         npCompra = parseFloat(pCompra);
-        pUtilidad   = $("#porcentaje_utilidad").val();
+        pUtilidad = $("#porcentaje_utilidad").val();
 
         pUtilidad /= 100;
         pPorcentaje = npCompra * pUtilidad;
 
         pVenta = pPorcentaje + npCompra;
-            
+
         $("#precio_venta").val((pVenta).toFixed(2));
     })
 
-    $("#chkPorcentaje").change(function() {
-        if ($("#chkPorcentaje").is(':checked')){
+    $("#chkPorcentaje").change(function () {
+        if ($("#chkPorcentaje").is(':checked')) {
             $("#precio_venta").prop('disabled', true);
             $("#precio_venta").parent().addClass("col-sm-6").removeClass("col-sm-12");
             $("#porcentaje_utilidad").parent().addClass("col-sm-6").show();
@@ -470,7 +470,7 @@ function isInt(n) {
 
 function eliminar_producto(id_temporal_ayudante) {
     deshabilitar_para_transaccion();
-    $.post('./modulos/inventario/eliminar_producto.php', {rowid: id_temporal_ayudante}, function (respuesta) {
+    $.post('./modulos/inventario/eliminar_producto.php', { rowid: id_temporal_ayudante }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         if (respuesta === true) {
             $("#mostrar_resultados_eliminar")
@@ -515,7 +515,7 @@ function dibujar_todos_los_productos(productos) {
     $contenedor_productos.empty();
     if (productos.length <= 0) {
         $("#cargar_productos_nuevos, #cargar_productos_antiguos").hide();
-        var html_contenedor = "<tr><td colspan='7'>"
+        var html_contenedor = "<tr><td colspan='9'>"
             + "<h2 class='text-center'>"
             + "<i class='fa fa-4x fa-archive'></i><br>"
             + "Todavía no hay productos <br>"
@@ -523,7 +523,7 @@ function dibujar_todos_los_productos(productos) {
             + "</td></tr>";
 
         if (esta_buscando === true) {
-            html_contenedor = "<tr><td colspan='7'>"
+            html_contenedor = "<tr><td colspan='9'>"
                 + "<h2 class='text-center'>"
                 + "<i class='fa fa-4x fa-frown-o'></i><br>"
                 + "Ningún producto coincide con tu búsqueda <br>"
@@ -567,12 +567,14 @@ function dibujar_todos_los_productos(productos) {
                         $('<td class="text-center">').html(productos[i].existencia),
                         $('<td class="text-center">').html(productos[i].stock),
                         $('<td class="text-center">').html(productos[i].familia),
-                        $('<td>')
+                        $('<td class="text-center">')
                             .append(
-                                $("<div class='col text-center' style='padding: 0;'>")
+                                $("<div class='btn-actions'>")
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            .addClass('eliminar btn-ms btn-danger')
+                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
+                                            .addClass('eliminar btn-ms btn-danger btn-action btn-low')
+                                            .attr('title', 'Eliminar producto')
                                             .html(
                                                 $("<i>")
                                                     .addClass('fa fa-trash')
@@ -580,7 +582,9 @@ function dibujar_todos_los_productos(productos) {
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            .addClass('editar btn-ms btn-warning')
+                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
+                                            .addClass('editar btn-ms btn-warning btn-action btn-edit')
+                                            .attr('title', 'Editar producto')
                                             .html(
                                                 $("<i>")
                                                     .addClass('fa fa-pencil')
@@ -588,7 +592,9 @@ function dibujar_todos_los_productos(productos) {
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            .addClass('agregar-piezas btn-ms btn-success')
+                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
+                                            .addClass('agregar-piezas btn-ms btn-success btn-action btn-add')
+                                            .attr('title', 'Agregar piezas')
                                             .html(
                                                 $("<i>")
                                                     .addClass('fa fa-plus-circle')
@@ -596,7 +602,9 @@ function dibujar_todos_los_productos(productos) {
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            .addClass('dar-baja btn-ms btn-info')
+                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
+                                            .addClass('dar-baja btn-ms btn-info btn-action btn-remove')
+                                            .attr('title', 'Dar de baja')
                                             .html(
                                                 $("<i>")
                                                     .addClass('fa fa-minus-circle')
@@ -646,7 +654,7 @@ function insertar_producto() {
             texto_resultado = "<i class='fa fa-spinner fa-spin'></i> Guardando producto...";
             datos_producto.push(id_temporal_ayudante);
         }
-        console.log("Enviando los siguientes datos:" , datos_producto);
+        console.log("Enviando los siguientes datos:", datos_producto);
         $mostrar_resultados
             .html("<i class='fa fa-spinner fa-spin'></i> Registrando producto...")
             .parent()
@@ -654,11 +662,11 @@ function insertar_producto() {
             .addClass('alert-warning')
             .show("slow")
             .scrollTop(0);
-            $("#contenedor_formulario").addClass("hidden");
-            $("#inventory").removeClass("hidden");
-            $("#alertsuccess").removeClass("hidden");
+        $("#contenedor_formulario").addClass("hidden");
+        $("#inventory").removeClass("hidden");
+        $("#alertsuccess").removeClass("hidden");
         deshabilitar_para_transaccion();
-        $.post(ruta, {datos_producto: datos_producto}, function (data, textStatus, xhr) {
+        $.post(ruta, { datos_producto: datos_producto }, function (data, textStatus, xhr) {
             habilitar_para_transaccion();
             data = JSON.parse(data);
             switch (parseInt(data)) {
@@ -726,7 +734,7 @@ function insertar_producto() {
 
 
 function consultar_numero_total_productos_busqueda() {
-    $.post('./modulos/inventario/consultar_numero_total_productos_busqueda.php', {busqueda: $("#buscar_producto").val()}, function (respuesta) {
+    $.post('./modulos/inventario/consultar_numero_total_productos_busqueda.php', { busqueda: $("#buscar_producto").val() }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         numero_total_productos = respuesta;
     });

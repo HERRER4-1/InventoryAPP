@@ -1,10 +1,12 @@
 <body class="<?php echo THEME ?> sidebar-collapse sidebar-open">
     <div class="wrapper">
 
-<?php
-if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
-?>
-<?php if ($_SESSION["administrador"] !== 1) exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>'); ?>
+        <?php
+        if (!isset($_SESSION))
+            exit("<script>window.location.href = '../';</script>");
+        ?>
+        <?php if ($_SESSION["administrador"] !== 1)
+            exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>'); ?>
 
         <!-- Right side column. Contains the navbar and content of the page -->
         <div class="content-wrapper" style="margin: 0;">
@@ -37,9 +39,10 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
                                 <div class="row">
                                     <div class="form-group col-sm-12">
                                         <label for="precio_venta">Precio de venta</label>
-                                        <input data-toggle="tooltip" title="El precio de venta no puede ser menor que el precio de compra."
-                                            data-placement="top" data-requerido="true" class="form-control" type="number" id="precio_venta"
-                                            placeholder="Precio de venta">
+                                        <input data-toggle="tooltip"
+                                            title="El precio de venta no puede ser menor que el precio de compra."
+                                            data-placement="top" data-requerido="true" class="form-control"
+                                            type="number" id="precio_venta" placeholder="Precio de venta">
                                     </div>
                                     <div class="form-group" hidden="hidden">
                                         <label for="porcentaje_utilidad">Porcentaje de utilidad</label>
@@ -52,9 +55,10 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
                                         </label>
                                     </div>
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <p hidden="hidden" class="h5"><strong>Utilidad: </strong>$ <span id="mostrar_utilidad"></span></p>
+                                    <p hidden="hidden" class="h5"><strong>Utilidad: </strong>$ <span
+                                            id="mostrar_utilidad"></span></p>
                                 </div>
                                 <div class="form-group">
                                     <label for="inventario">Inventario inicial</label>
@@ -81,7 +85,8 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
                                         <button id="guardar_producto" class="form-control btn btn-info">Guardar</button>
                                     </div>
                                     <div class="col-xs-6">
-                                        <button id="cancelar_producto_editado" class="form-control btn btn-warning">Cancelar</button>
+                                        <button id="cancelar_producto_editado"
+                                            class="form-control btn btn-warning">Cancelar</button>
                                     </div>
                                 </div>
                                 <br>
@@ -89,208 +94,479 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
                         </div><!-- /.box -->
                     </div>
                     <!-- Registro de Nuevo Producto -->
-                    
+
                     <!-- Inventario -->
                     <div class="col-xs-12" id="inventory">
                         <div class="box box-primary">
                             <div class="box-header with-border">
-                                <div class="form-group">
+                                <div class="row">
                                     <div class="col-xs-12 col-sm-9" style="margin-bottom:1em;">
-                                        <input type="text" id="buscar_producto" class="form-control" placeholder="Buscar producto por id o nombre">
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                                            <input type="text" id="buscar_producto" class="form-control"
+                                                placeholder="Buscar producto por id o nombre">
+                                        </div>
                                     </div>
                                     <div class="col-xs-12 col-sm-3">
-                                        <button id="agregar_producto" class="btn btn-success btn-block" style="overflow: hidden;"><i class="fa fa-plus"></i> Agregar Producto</button>
+                                        <button id="agregar_producto" class="btn btn-success btn-block"
+                                            style="overflow: hidden;">
+                                            <i class="fa fa-plus-circle"></i> Agregar Producto
+                                        </button>
                                     </div>
                                 </div>
                             </div><!-- /.box-header -->
                             <div class="box-body">
                                 <div class="alert alert-success alert-dismissable hidden" id="alertsuccess">
-                                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                                    <h4><i class="icon fa fa-check"></i> Alert!</h4>
+                                    <button type="button" class="close" data-dismiss="alert"
+                                        aria-hidden="true">×</button>
+                                    <h4><i class="icon fa fa-check"></i> Éxito</h4>
                                     Producto agregado satisfactoriamente
                                 </div>
                                 <div class="table-responsive">
                                     <table class="table table-striped table-hover table-bordered table-condensed">
                                         <thead>
-                                        <tr>
-                                            <th class="text-center">Código</th>
-                                            <th class="text-center">Nombre</th>
-                                            <th class="text-center">P.Compra</th>
-                                            <th class="text-center">P.Venta</th>
-                                            <th class="text-center">Utilidad</th>
-                                            <th class="text-center">Stock</th>
-                                            <th class="text-center">Min</th>
-                                            <th class="text-center">Rubro</th>
-                                            <th class="text-center" style="width: 10em;">Opciones</th>
-                                        </tr>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th class="text-center">Nombre</th>
+                                                <th class="text-center">P.Compra</th>
+                                                <th class="text-center">P.Venta</th>
+                                                <th class="text-center">Utilidad</th>
+                                                <th class="text-center">Stock</th>
+                                                <th class="text-center">Min</th>
+                                                <th class="text-center">Rubro</th>
+                                                <th class="text-center" style="width: 12em;">Opciones</th>
+                                            </tr>
                                         </thead>
                                         <tbody id="cuerpo_tabla_productos">
+                                            <!-- Los botones de opciones se generarán dinámicamente aquí -->
                                         </tbody>
                                     </table>
-                                </div>                             
+                                </div>
                             </div><!-- /.box-body -->
                             <div class="box-footer">
-                                    <div class="btn-group btn-group-justified">
-                                        <div class="btn-group">
-                                            <button id="cargar_productos_nuevos" type="button" class="btn btn-success"><i
-                                                    class="fa fa-arrow-left"></i> Productos nuevos
-                                            </button>
-                                        </div>
-                                        <div class="btn-group">
-                                            <button id="cargar_productos_antiguos" type="button" class="btn btn-info">Productos
-                                                anteriores <i class="fa fa-arrow-right"></i></button>
-                                        </div>
+                                <div class="row">
+                                    <div class="col-xs-6">
+                                        <button id="cargar_productos_antiguos" type="button"
+                                            class="btn btn-info btn-block">
+                                            <i class="fa fa-arrow-circle-left"></i> Productos anteriores
+                                        </button>
                                     </div>
+                                    <div class="col-xs-6">
+                                        <button id="cargar_productos_nuevos" type="button"
+                                            class="btn btn-success btn-block">
+                                            Productos nuevos <i class="fa fa-arrow-circle-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div><!-- /.box -->
                     </div>
                     <!-- Inventario -->
-                    
+
                 </div><!-- /.row -->
             </section><!-- /.content -->
         </div>
     </div>
-<!--
-#####################################################################################Comienzan los modal
+    <!--
+#################Comienzan los modales
 -->
-<div id="modal_confirmar" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">Confirmar</h4>
-            </div>
-            <div class="modal-body">
-                <p class="h5">¿Realmente deseas eliminar el producto? Esta opción no se puede deshacer.</p>
-            </div>
-            <div class="modal-footer">
-                <div class="row">
-                    <div class="col-xs-12">
-                        <div hidden="hidden" class="alert">
-                            <span id="mostrar_resultados_eliminar"></span>
+    <div id="modal_confirmar" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Confirmar</h4>
+                </div>
+                <div class="modal-body">
+                    <p class="h5">¿Realmente deseas eliminar el producto? Esta opción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <div hidden="hidden" class="alert">
+                                <span id="mostrar_resultados_eliminar"></span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="row">
-                    <div class="col-xs-6">
-                        <button id="eliminar_producto" class="form-control btn btn-danger">Eliminar</button>
-                    </div>
-                    <div class="col-xs-6">
-                        <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
-                                class="form-control btn btn-warning">Cancelar
-                        </button>
+                    <div class="row">
+                        <div class="col-xs-6">
+                            <button id="eliminar_producto" class="form-control btn btn-danger">
+                                <i class="fa fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+                        <div class="col-xs-6">
+                            <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
+                                class="form-control btn btn-warning">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
 
-<div id="modal_agregar_piezas" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">Agregar piezas</h4>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="numero_piezas_agregar">Ingresa el número de piezas que quieres agregar</label>
-                    <input class="form-control" placeholder="Ingresa el número de piezas que quieres agregar"
-                           type="number" id="numero_piezas_agregar">
+    <div id="modal_agregar_piezas" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Agregar piezas</h4>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <div class="row">
-                    <div class="col-xs-12">
-                        <div hidden="hidden" class="alert text-center">
-                            <span id="mostrar_resultados_agregar_piezas"></span>
-                        </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="numero_piezas_agregar">Ingresa el número de piezas que quieres agregar</label>
+                        <input class="form-control" placeholder="Ingresa el número de piezas que quieres agregar"
+                            type="number" id="numero_piezas_agregar">
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-xs-12">
-                        <button id="agregar_piezas" class="form-control btn btn-success">Agregar</button>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <div hidden="hidden" class="alert text-center">
+                                <span id="mostrar_resultados_agregar_piezas"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <button id="agregar_piezas" class="form-control btn btn-success">
+                                <i class="fa fa-plus"></i> Agregar
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div id="modal_dar_baja" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">Dar de baja</h4>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="numero_piezas_baja">Ingresa el número de piezas que quieres dar de baja</label>
-                    <input class="form-control" placeholder="Ingresa el número de piezas que quieres dar de baja"
-                           type="number" id="numero_piezas_baja">
+    <div id="modal_dar_baja" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Dar de baja</h4>
                 </div>
-                <div class="form-group">
-                    <label for="motivo_baja">Razón de baja</label>
-                    <textarea style="resize: none;" class="form-control" placeholder="Razón de baja" type="number"
-                              id="motivo_baja"></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <div class="row">
-                    <div class="col-xs-12">
-                        <div hidden="hidden" class="alert text-center">
-                            <span id="mostrar_resultados_dar_baja"></span>
-                        </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="numero_piezas_baja">Ingresa el número de piezas que quieres dar de baja</label>
+                        <input class="form-control" placeholder="Ingresa el número de piezas que quieres dar de baja"
+                            type="number" id="numero_piezas_baja">
+                    </div>
+                    <div class="form-group">
+                        <label for="motivo_baja">Razón de baja</label>
+                        <textarea style="resize: none;" class="form-control" placeholder="Razón de baja" type="number"
+                            id="motivo_baja" rows="3"></textarea>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-xs-12">
-                        <button id="dar_baja" class="form-control btn btn-warning">Dar de baja</button>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <div hidden="hidden" class="alert text-center">
+                                <span id="mostrar_resultados_dar_baja"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <button id="dar_baja" class="form-control btn btn-warning">
+                                <i class="fa fa-minus-circle"></i> Dar de baja
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- SCRIPTS -->
-<!-- jQuery 2.1.3 -->
-<script src="./public/plugins/jQuery/jQuery-2.1.3.min.js"></script>
-<!-- Bootstrap 3.3.2 JS -->
-<script src="./public/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-<!-- SlimScroll -->
-<script src="./public/plugins/slimScroll/jquery.slimscroll.min.js" type="text/javascript"></script>
-<!-- FastClick -->
-<script src='./public/plugins/fastclick/fastclick.min.js'></script>
-<!-- AdminLTE App -->
-<script src="./public/dist/js/app.min.js" type="text/javascript"></script>
+    <!-- SCRIPTS -->
+    <!-- jQuery 2.1.3 -->
+    <script src="./public/plugins/jQuery/jQuery-2.1.3.min.js"></script>
+    <!-- Bootstrap 3.3.2 JS -->
+    <script src="./public/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <!-- SlimScroll -->
+    <script src="./public/plugins/slimScroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <!-- FastClick -->
+    <script src='./public/plugins/fastclick/fastclick.min.js'></script>
+    <!-- AdminLTE App -->
+    <script src="./public/dist/js/app.min.js" type="text/javascript"></script>
 
+    <!-- Estilos personalizados para los botones de opciones -->
+    <style>
+        /* Estilos modernos para botones de opciones - TAMAÑO PEQUEÑO */
+        .btn-actions {
+            display: flex;
+            gap: 4px;
+            /* CAMBIAR ESTE VALOR PARA AJUSTAR ESPACIADO ENTRE BOTONES */
+            justify-content: center;
+            flex-wrap: nowrap;
+            padding: 2px;
+        }
 
-<script type="text/javascript" src="./js/inventarios.js"></script>
-<script type="text/javascript" src="./lib/np.js"></script>
+        .btn-action {
+            border: none;
+            border-radius: 6px;
+            /* CAMBIAR ESTE VALOR PARA AJUSTAR REDONDEZ DE ESQUINAS */
+            padding: 5px 6px;
+            /* CAMBIAR ESTOS VALORES PARA AJUSTAR TAMAÑO INTERNO */
+            font-size: 11px;
+            /* CAMBIAR ESTE VALOR PARA AJUSTAR TAMAÑO DE TEXTO */
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            min-width: 28px;
+            /* CAMBIAR ESTE VALOR PARA ANCHO MÍNIMO */
+            height: 28px;
+            /* CAMBIAR ESTE VALOR PARA ALTURA */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
 
-<script>
+        .btn-action:hover {
+            transform: translateY(-2px);
+            /* CAMBIAR ESTE VALOR PARA AJUSTAR ELEVACIÓN EN HOVER */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
 
-    // Show the progress bar 
-    NProgress.start();
+        .btn-action:active {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
 
-    // Increase randomly
-    var interval = setInterval(function () {
-        NProgress.inc();
-    }, 1000);
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
 
-    // Trigger finish when page fully loaded
-    jQuery(window).load(function () {
-        clearInterval(interval);
-        NProgress.done();
-    });
+        .btn-action:hover::before {
+            left: 100%;
+        }
 
-    // Trigger bar when exiting the page
-    jQuery(window).unload(function () {
+        /* SOBREESCRIBIR COLORES DE BOOTSTRAP CON NUESTROS GRADIENTES */
+        .btn-action.btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .btn-action.btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22) !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .btn-action.btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954) !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .btn-action.btn-info {
+            background: linear-gradient(135deg, #3498db, #2980b9) !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .btn-action.btn-danger:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226) !important;
+        }
+
+        .btn-action.btn-warning:hover {
+            background: linear-gradient(135deg, #e67e22, #d35400) !important;
+        }
+
+        .btn-action.btn-success:hover {
+            background: linear-gradient(135deg, #229954, #1e8449) !important;
+        }
+
+        .btn-action.btn-info:hover {
+            background: linear-gradient(135deg, #2980b9, #2471a3) !important;
+        }
+
+        .btn-action i {
+            font-size: 12px;
+            /* CAMBIAR ESTE VALOR PARA TAMAÑO DE ICONOS */
+            margin: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-action:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Tooltip moderno */
+        .btn-action[title] {
+            position: relative;
+        }
+
+        .btn-action[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: -40px;
+            /* CAMBIAR ESTE VALOR PARA POSICIÓN DEL TOOLTIP */
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(51, 51, 51, 0.95);
+            color: white;
+            padding: 6px 12px;
+            /* CAMBIAR ESTOS VALORES PARA TAMAÑO DEL TOOLTIP */
+            border-radius: 4px;
+            font-size: 11px;
+            /* CAMBIAR ESTE VALOR PARA TEXTO DEL TOOLTIP */
+            font-weight: 500;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: tooltipFade 0.3s ease;
+        }
+
+        .btn-action[title]:hover::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            /* CAMBIAR ESTE VALOR PARA POSICIÓN DE LA FLECHA */
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid transparent;
+            /* CAMBIAR ESTE VALOR PARA TAMAÑO DE FLECHA */
+            border-bottom-color: rgba(214, 216, 223, 0.95);
+            z-index: 1001;
+        }
+
+        @keyframes tooltipFade {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Efecto de pulso al hacer hover */
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 4px rgba(52, 152, 219, 0);
+                /* CAMBIAR ESTE VALOR PARA TAMAÑO DEL GLOW */
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(52, 152, 219, 0);
+            }
+        }
+
+        .btn-action:hover {
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .btn-actions {
+                gap: 3px;
+                /* ESPACIADO MÁS PEQUEÑO EN MÓVILES */
+            }
+
+            .btn-action {
+                min-width: 26px;
+                /* TAMAÑO MÁS PEQUEÑO EN MÓVILES */
+                height: 26px;
+                padding: 4px 5px;
+            }
+
+            .btn-action i {
+                font-size: 11px;
+                /* ICONOS MÁS PEQUEÑOS EN MÓVILES */
+            }
+
+            .btn-action[title]:hover::after {
+                font-size: 10px;
+                /* TOOLTIP MÁS PEQUEÑO EN MÓVILES */
+                padding: 4px 8px;
+            }
+        }
+    </style>
+
+    <script type="text/javascript" src="./js/inventarios.js"></script>
+    <script type="text/javascript" src="./lib/np.js"></script>
+
+    <script>
+        // Función para crear botones de opciones elegantes
+        function crearBotonesOpciones(productoId) {
+            return `
+            <div class="btn-actions">
+                <button class="btn-action btn-edit" title="Editar producto" onclick="editarProducto(${productoId})">
+                    <i class="fa fa-edit"></i>
+                </button>
+                <button class="btn-action btn-add" title="Agregar piezas" onclick="agregarPiezas(${productoId})">
+                    <i class="fa fa-plus"></i>
+                </button>
+                <button class="btn-action btn-remove" title="Dar de baja" onclick="darBaja(${productoId})">
+                    <i class="fa fa-arrow-down"></i>
+                </button>
+                <button class="btn-action btn-low" title="Eliminar producto" onclick="eliminarProducto(${productoId})">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </div>
+        `;
+        }
+
+        // Funciones placeholder para las acciones
+        function editarProducto(id) {
+            // Tu código existente para editar producto
+            console.log('Editando producto:', id);
+        }
+
+        function agregarPiezas(id) {
+            // Tu código existente para agregar piezas
+            $('#modal_agregar_piezas').modal('show');
+            console.log('Agregando piezas a producto:', id);
+        }
+
+        function darBaja(id) {
+            // Tu código existente para dar de baja
+            $('#modal_dar_baja').modal('show');
+            console.log('Dando de baja producto:', id);
+        }
+
+        function eliminarProducto(id) {
+            // Tu código existente para eliminar producto
+            $('#modal_confirmar').modal('show');
+            console.log('Eliminando producto:', id);
+        }
+
+        // Show the progress bar 
         NProgress.start();
-    });
 
-</script>
+        // Increase randomly
+        var interval = setInterval(function () {
+            NProgress.inc();
+        }, 1000);
+
+        // Trigger finish when page fully loaded
+        jQuery(window).load(function () {
+            clearInterval(interval);
+            NProgress.done();
+        });
+
+        // Trigger bar when exiting the page
+        jQuery(window).unload(function () {
+            NProgress.start();
+        });
+    </script>
