@@ -53,7 +53,7 @@
                                 </div>
                                 <div class="row hidden-print">
                                     <div class="col-xs-12">
-                                        <button class="btn btn-info form-control" id="generar_reporte">Generar reporte <i class="fa fa-file-pdf-o"></i>
+                                        <button class="btn btn-danger form-control" id="generar_reporte">Generar reporte <i class="fa fa-file-pdf-o"></i>
                                         </button>
                                     </div>
                                 </div>

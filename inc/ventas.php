@@ -15,7 +15,7 @@
                                 <div class="col-sm-4" style="margin-top: .5em">
                                     <button id="quitar_ultimo_producto" type="button" class="btn btn-warning btn-block">
                                         <i class="fa-minus fa visible-xs"></i>
-                                        <span class="hidden-xs"><kbd>-</kbd> Quitar último producto</span>
+                                        <span class="hidden-xs">Quitar último producto</span>
                                     </button>
                                 </div><!-- /.col -->
                                 <!-- /left column -->
@@ -24,7 +24,7 @@
                                 <div class="col-sm-4" style="margin-top: .5em">
                                     <button id="preparar_venta" type="button" class="btn btn-success btn-block">
                                         <i class="fa-check-circle-o fa visible-xs"></i>
-                                        <span class="hidden-xs"><kbd>F1</kbd> Realizar venta</span>
+                                        <span class="hidden-xs"> Realizar venta</span>
                                     </button>
                                 </div><!-- /.col -->
                                 <!-- /center column -->
@@ -33,7 +33,7 @@
                                 <div class="col-sm-4" style="margin-top: .5em">
                                     <button id="cancelar_toda_la_venta" type="button" class="btn btn-danger btn-block">
                                         <i class="fa-ban fa visible-xs"></i>
-                                        <span class="hidden-xs"><kbd>F2</kbd> Cancelar toda la venta</span>
+                                        <span class="hidden-xs"> Cancelar toda la venta</span>
                                     </button>
                                 </div><!-- /.col -->
                                 <!-- /right column -->

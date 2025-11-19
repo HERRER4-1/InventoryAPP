@@ -24,7 +24,7 @@ function consultar_todos_los_usuarios() {
     });
 }
 function eliminar_usuario(rowid) {
-    $.post('./modulos/usuarios/eliminar_usuario.php', {rowid: rowid}, function (respuesta) {
+    $.post('./modulos/usuarios/eliminar_usuario.php', { rowid: rowid }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         if (respuesta === true) {
             consultar_todos_los_usuarios();
@@ -35,10 +35,10 @@ function eliminar_usuario(rowid) {
     });
 }
 function change_password(rowid, new_password, callback) {
-    var data = JSON.stringify({"rowid": rowid, "new_password": new_password});
+    var data = JSON.stringify({ "rowid": rowid, "new_password": new_password });
     $.post(
         "./modulos/usuarios/change_password.php"
-        , {data: data}, function (respuesta) {
+        , { data: data }, function (respuesta) {
             respuesta = JSON.parse(respuesta);
             callback(respuesta);
         });
@@ -59,7 +59,7 @@ function escuchar_elementos() {
     });
     $("#cambiar_pass").click(function () {
         var rowid = $("#confirm_new_password").attr("data-rowid-user"), new_password = $("#new_password").val(), confirm_new_password = $("#confirm_new_password").val();
-        if(!new_password || ! confirm_new_password) return;
+        if (!new_password || !confirm_new_password) return;
         if (!expresion_palabras_secretas.test(new_password)) {
             alert("La contraseña no es segura. Prueba poniendo otra.")
         } else if (new_password !== confirm_new_password) {
@@ -123,7 +123,7 @@ function escuchar_elementos() {
                 .addClass('has-success');
             delay(function () {
                 $("#mostrar_si_existe").html('Comprobando... <i class="fa fa-circle-o-notch fa-spin"></i>');
-                $.post('./modulos/usuarios/usuario_existe.php', {nombre_de_usuario: $("#usuario").val().toLowerCase()}, function (respuesta) {
+                $.post('./modulos/usuarios/usuario_existe.php', { nombre_de_usuario: $("#usuario").val().toLowerCase() }, function (respuesta) {
                     respuesta = JSON.parse(respuesta);
                     if (respuesta == false) {
                         $("#mostrar_si_existe").html('Correcto <i class="fa fa-check-circle"></i>');
@@ -229,9 +229,9 @@ function dibuja_tabla_usuarios(respuesta) {
                         $("<td>")
                             .html(respuesta[i].nombre),
                         $("<td>")
-                            .html(( respuesta[i].administrador == 1 ) ? 'Administrador <i class="fa fa-unlock"></i>' : 'Cajero <i class="fa fa-lock"></i>'),
+                            .html((respuesta[i].administrador == 1) ? 'Administrador <i class="fa fa-unlock"></i>' : 'Cajero <i class="fa fa-lock"></i>'),
                         $("<td class='text-center'>")
-                            .html('<button style="margin:0 .5em;" data-rowid = "' + respuesta[i].rowid + '" class="btn btn-danger eliminar-usuario"><i class="fa fa-remove"></i> Eliiminar</button><button style="margin:0 .5em;" data-user-name="' + respuesta[i].nombre + '" data-rowid-user = "' + respuesta[i].rowid + '" class="btn btn-success change-password"><i class="fa fa-key"></i> Cambiar Contraseña</button>')
+                            .html('<button style="margin:0 .5em;" data-rowid = "' + respuesta[i].rowid + '" class="btn btn-danger eliminar-usuario"><i class="fa fa-remove"></i> Eliminar</button><button style="margin:0 .5em;" data-user-name="' + respuesta[i].nombre + '" data-rowid-user = "' + respuesta[i].rowid + '" class="btn btn-success change-password"><i class="fa fa-key"></i> Cambiar Contraseña</button>')
                     )
             );
 
