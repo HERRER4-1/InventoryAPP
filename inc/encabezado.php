@@ -3,7 +3,7 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
 ?>
 <?php
 const NOMBRE_NEGOCIO = "Inventory<b>APP</b>";
-const THEME = "skin-green";
+const THEME = "skin-gray";
 ?>
 <!DOCTYPE html>
 <html>
@@ -49,5 +49,124 @@ const THEME = "skin-green";
     <link href="./public/plugins/daterangepicker/daterangepicker-bs3.css" rel="stylesheet" type="text/css" />
     <!-- bootstrap wysihtml5 - text editor -->
     <link href="./public/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css" rel="stylesheet" type="text/css" />
+
+    <style>
+    /* TEMA GRIS PERSONALIZADO CON TEXTO BLANCO */
+    .skin-gray .main-header .navbar,
+    .main-header .navbar { 
+        background-color: #39404cff !important; /* barra superior */
+        border-color: #4a5568 !important; 
+    }
+    
+    .skin-gray .main-header .logo,
+    .main-header .logo {
+        background-color: #2c313dff !important; /* InventoryAPP */
+        color: #ffffff !important;
+        border-color: #2d3748 !important;
+    }
+    
+    .skin-gray .main-sidebar,
+    .main-sidebar {
+        background-color: #2c313dff !important; /*navbar */
+    }
+    
+    .skin-gray .sidebar-menu > li.header,
+    .sidebar-menu > li.header {
+        background-color: #1a202c !important;
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .sidebar-menu li > a,
+    .sidebar-menu li > a {
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .sidebar-menu li > a:hover,
+    .sidebar-menu li > a:hover {
+        background-color: #4a5568 !important;
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .sidebar-menu li.active > a,
+    .sidebar-menu li.active > a {
+        background-color: #4a5568 !important;
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .navbar-custom-menu .navbar-nav > li > a,
+    .navbar-custom-menu .navbar-nav > li > a {
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .navbar-custom-menu .navbar-nav > li > a:hover,
+    .navbar-custom-menu .navbar-nav > li > a:hover {
+        background-color: #718096 !important;
+        color: #ffffff !important;
+    }
+    
+    /* Texto blanco para el usuario en el sidebar */
+    .skin-gray .user-panel > .info,
+    .user-panel > .info {
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .user-panel > .info > a,
+    .user-panel > .info > a {
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .user-panel > .info > p,
+    .user-panel > .info > p {
+        color: #ffffff !important;
+        font-weight: 600;
+    }
+    
+    /* Iconos en blanco */
+    .skin-gray .sidebar-menu li > a > i,
+    .sidebar-menu li > a > i {
+        color: #e2e8f0 !important;
+    }
+    
+    .skin-gray .sidebar-menu li > a:hover > i,
+    .sidebar-menu li > a:hover > i {
+        color: #ffffff !important;
+    }
+    
+    /* Flechas del menú en blanco */
+    .skin-gray .sidebar-menu li > a > .fa-angle-left,
+    .sidebar-menu li > a > .fa-angle-left {
+        color: #e2e8f0 !important;
+    }
+    
+    /* Submenús */
+    .skin-gray .treeview-menu > li > a,
+    .treeview-menu > li > a {
+        color: #e2e8f0 !important;
+    }
+    
+    .skin-gray .treeview-menu > li > a:hover,
+    .treeview-menu > li > a:hover {
+        color: #ffffff !important;
+        background-color: #4a5568 !important;
+    }
+    
+    /* Toggle button del sidebar */
+    .skin-gray .sidebar-toggle,
+    .sidebar-toggle {
+        color: #ffffff !important;
+    }
+    
+    .skin-gray .sidebar-toggle:hover,
+    .sidebar-toggle:hover {
+        background-color: #718096 !important;
+        color: #ffffff !important;
+    }
+    
+    /* Icon bars del toggle */
+    .skin-gray .sidebar-toggle .icon-bar,
+    .sidebar-toggle .icon-bar {
+        background-color: #ffffff !important;
+    }
+</style>
 
 </head>

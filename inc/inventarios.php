@@ -14,87 +14,6 @@
             <section class="content">
                 <div class="row">
                     <div class="col-sm-4"></div>
-                    <!-- Registro de Nuevo Producto -->
-                    <div class="col-xs-12 col-sm-4 hidden" id="contenedor_formulario">
-                        <div class="box box-primary">
-                            <div class="box-header with-border">
-                                <h4 class="text-center">Registrar nuevo producto</h4>
-                            </div><!-- /.box-header -->
-                            <div class="box-body">
-                                <div class="form-group">
-                                    <label for="id_producto">Id del producto</label>
-                                    <input data-requerido="true" class="form-control" type="text" id="id_producto"
-                                        placeholder="Id del producto">
-                                </div>
-                                <div class="form-group">
-                                    <label for="nombre_producto">Nombre del producto</label>
-                                    <input data-requerido="true" class="form-control" type="text" id="nombre_producto"
-                                        placeholder="Nombre del producto">
-                                </div>
-                                <div class="form-group">
-                                    <label for="precio_compra">Precio de compra</label>
-                                    <input data-requerido="true" class="form-control" type="number" id="precio_compra"
-                                        placeholder="Precio de compra">
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-sm-12">
-                                        <label for="precio_venta">Precio de venta</label>
-                                        <input data-toggle="tooltip"
-                                            title="El precio de venta no puede ser menor que el precio de compra."
-                                            data-placement="top" data-requerido="true" class="form-control"
-                                            type="number" id="precio_venta" placeholder="Precio de venta">
-                                    </div>
-                                    <div class="form-group" hidden="hidden">
-                                        <label for="porcentaje_utilidad">Porcentaje de utilidad</label>
-                                        <input data-toggle="tooltip" class="form-control" type="number"
-                                            id="porcentaje_utilidad" placeholder="Porcentaje de utilidad">
-                                    </div>
-                                    <div class="credito checkbox col-sm-12">
-                                        <label>
-                                            <input type="checkbox" id="chkPorcentaje"> Porcentaje de Utilidad
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <p hidden="hidden" class="h5"><strong>Utilidad: </strong>$ <span
-                                            id="mostrar_utilidad"></span></p>
-                                </div>
-                                <div class="form-group">
-                                    <label for="inventario">Inventario inicial</label>
-                                    <input data-requerido="true" class="form-control" type="number" id="inventario"
-                                        placeholder="Inventario inicial">
-                                </div>
-                                <div class="form-group">
-                                    <label for="stock">Cantidad en stock</label>
-                                    <input data-requerido="true" class="form-control" type="number" id="stock"
-                                        placeholder="Cantidad mínima que puede existir">
-                                </div>
-                                <div class="form-group">
-                                    <label for="stock">Rubro</label>
-                                    <input data-requerido="true" class="form-control" type="text" id="familia"
-                                        placeholder="Proveedor">
-                                </div>
-                                <div class="row">
-                                    <div class="col-xs-12">
-                                        <div hidden="hidden" class="text-center alert alert-success">
-                                            <p id="mostrar_resultados"></p>
-                                        </div>
-                                    </div>
-                                    <div class="col-xs-6">
-                                        <button id="guardar_producto" class="form-control btn btn-info">Guardar</button>
-                                    </div>
-                                    <div class="col-xs-6">
-                                        <button id="cancelar_producto_editado"
-                                            class="form-control btn btn-warning">Cancelar</button>
-                                    </div>
-                                </div>
-                                <br>
-                            </div><!-- /.box-body -->
-                        </div><!-- /.box -->
-                    </div>
-                    <!-- Registro de Nuevo Producto -->
-
                     <!-- Inventario -->
                     <div class="col-xs-12" id="inventory">
                         <div class="box box-primary">
@@ -114,13 +33,13 @@
                                         </button>
                                     </div>
                                 </div>
-                            </div><!-- /.box-header -->
+                            </div>
                             <div class="box-body">
                                 <div class="alert alert-success alert-dismissable hidden" id="alertsuccess">
                                     <button type="button" class="close" data-dismiss="alert"
                                         aria-hidden="true">×</button>
-                                    <h4><i class="icon fa fa-check"></i> Éxito</h4>
-                                    Producto agregado satisfactoriamente
+                                    <h4><i class="icon fa fa-check"></i> ¡Éxito!</h4>
+                                    <p>El producto ha sido agregado satisfactoriamente a la base de datos.</p>
                                 </div>
                                 <div class="table-responsive">
                                     <table class="table table-striped table-hover table-bordered table-condensed">
@@ -147,7 +66,7 @@
                                 <div class="row">
                                     <div class="col-xs-6">
                                         <button id="cargar_productos_antiguos" type="button"
-                                            class="btn btn-info btn-block">
+                                            class="btn btn-primary btn-block">
                                             <i class="fa fa-arrow-circle-left"></i> Productos anteriores
                                         </button>
                                     </div>
@@ -170,6 +89,102 @@
     <!--
 #################Comienzan los modales
 -->
+
+    <!-- Modal para Agregar/Editar Producto -->
+    <div id="modal_agregar_producto" class="modal fade" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title" id="modal_titulo">Registrar nuevo producto</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <div class="box box-primary">
+                                <div class="box-body">
+                                    <div class="form-group">
+                                        <label for="modal_id_producto">Id del producto</label>
+                                        <input data-requerido="true" class="form-control" type="text"
+                                            id="modal_id_producto" placeholder="Id del producto">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="modal_nombre_producto">Nombre del producto</label>
+                                        <input data-requerido="true" class="form-control" type="text"
+                                            id="modal_nombre_producto" placeholder="Nombre del producto">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="modal_precio_compra">Precio de compra</label>
+                                        <input data-requerido="true" class="form-control" type="number"
+                                            id="modal_precio_compra" placeholder="Precio de compra">
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group col-sm-12">
+                                            <label for="modal_precio_venta">Precio de venta</label>
+                                            <input data-toggle="tooltip"
+                                                title="El precio de venta no puede ser menor que el precio de compra."
+                                                data-placement="top" data-requerido="true" class="form-control"
+                                                type="number" id="modal_precio_venta" placeholder="Precio de venta">
+                                        </div>
+                                        <div class="form-group" style="display: none;">
+                                            <label for="modal_porcentaje_utilidad">Porcentaje de utilidad</label>
+                                            <input data-toggle="tooltip" class="form-control" type="number"
+                                                id="modal_porcentaje_utilidad" placeholder="Porcentaje de utilidad">
+                                        </div>
+                                        <div class="credito checkbox col-sm-12">
+                                            <label>
+                                                <input type="checkbox" id="modal_chkPorcentaje"> Porcentaje de Utilidad
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <p style="display: none;" class="h5"><strong>Utilidad: </strong>$ <span
+                                                id="modal_mostrar_utilidad"></span></p>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="modal_inventario" id="modal_label_inventario">Inventario
+                                            inicial</label>
+                                        <input data-requerido="true" class="form-control" type="number"
+                                            id="modal_inventario" placeholder="Inventario inicial">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="modal_stock">Cantidad en stock</label>
+                                        <input data-requerido="true" class="form-control" type="number" id="modal_stock"
+                                            placeholder="Cantidad mínima que puede existir">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="modal_familia">Rubro</label>
+                                        <input data-requerido="true" class="form-control" type="text" id="modal_familia"
+                                            placeholder="Proveedor">
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-12">
+                                            <div style="display: none;" class="text-center alert alert-success">
+                                                <p id="modal_mostrar_resultados"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!-- /.box-body -->
+                            </div><!-- /.box -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-xs-6">
+                            <button id="modal_guardar_producto" class="form-control btn btn-info">Guardar</button>
+                        </div>
+                        <div class="col-xs-6">
+                            <button type="button" class="form-control btn btn-warning"
+                                data-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="modal_confirmar" class="modal fade" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">

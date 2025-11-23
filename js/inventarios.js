@@ -1,16 +1,4 @@
-/***
- *     ____  ____   __ __    ___  ____   ______   ____  ____   ____  ___
- *    l    j|    \ |  T  |  /  _]|    \ |      T /    T|    \ l    j/   \
- *     |  T |  _  Y|  |  | /  [_ |  _  Y|      |Y  o  ||  D  ) |  TY     Y
- *     |  | |  |  ||  |  |Y    _]|  |  |l_j  l_j|     ||    /  |  ||  O  |
- *     |  | |  |  |l  :  !|   [_ |  |  |  |  |  |  _  ||    \  |  ||     |
- *     j  l |  |  | \   / |     T|  |  |  |  |  |  |  ||  .  Y j  ll     !
- *    |____jl__j__j  \_/  l_____jl__j__j  l__j  l__j__jl__j\_j|____j\___/
- *
- *    Última modificación: 09 de junio de 2016 por Parzibyte
- *    Entorno: Desarrollo
- */
-var $mostrar_resultados = $("p#mostrar_resultados"),
+var $mostrar_resultados = $("#modal_mostrar_resultados"),
     $contenedor_productos = $("#cuerpo_tabla_productos"),
     OFFSET = 0,
     LIMITE = 7,
@@ -44,14 +32,11 @@ function esperar_para_buscar() {
     buscar_producto($("#buscar_producto").val())
 }
 
-
 function principal() {
-    $("#id_producto").focus();
     escuchar_elementos();
     consultar_todos_los_productos();
     $("li#elem_inventarios").addClass("active");
 }
-
 
 function deshabilitar_para_transaccion() {
     $("input, button").prop("disabled", true);
@@ -60,11 +45,9 @@ function deshabilitar_para_transaccion() {
     }
 }
 
-
 function habilitar_para_transaccion() {
     $("input, button").prop("disabled", false);
 }
-
 
 function dar_baja(numero_piezas, razon_baja) {
     deshabilitar_para_transaccion();
@@ -104,7 +87,6 @@ function dar_baja(numero_piezas, razon_baja) {
         });
 }
 
-
 function agregar_piezas(numero_piezas, id_producto) {
     deshabilitar_para_transaccion();
     $.post('./modulos/inventario/agregar_piezas_producto.php', {
@@ -130,7 +112,6 @@ function agregar_piezas(numero_piezas, id_producto) {
     });
 }
 
-
 function consultar_producto(codigo_producto) {
     $.post('./modulos/inventario/consultar_producto.php', { codigo_producto: codigo_producto }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
@@ -138,7 +119,6 @@ function consultar_producto(codigo_producto) {
         llenar_formulario_para_editar(respuesta);
     });
 }
-
 
 function consultar_cantidad_producto() {
     $.post('./modulos/inventario/consultar_cantidad_producto.php', { rowid: id_temporal_ayudante }, function (cantidad) {
@@ -148,7 +128,6 @@ function consultar_cantidad_producto() {
     });
 }
 
-
 function consultar_numero_total_productos() {
     $.post('./modulos/inventario/consultar_numero_total_productos.php', function (respuesta) {
         respuesta = JSON.parse(respuesta);
@@ -156,24 +135,22 @@ function consultar_numero_total_productos() {
     });
 }
 
-
 function llenar_formulario_para_editar(datos_producto) {
-    $("#cancelar_producto_editado").parent().show();
-    $("label[for='inventario']").text("Cantidad");
-    $("#id_producto").focus().val(datos_producto.codigo);
-    $("#nombre_producto").val(datos_producto.nombre);
-    $("#precio_compra").val(datos_producto.precio_compra);
-    $("#precio_venta").val(datos_producto.precio_venta);
-    $("#inventario").attr("placeholder", "Cantidad").val(datos_producto.existencia);
-    $("#stock").val(datos_producto.stock);
-    $("#familia").val(datos_producto.familia);
-    $("#contenedor_formulario").animateCss("rubberBand");
+    $("#modal_titulo").text("Editar producto");
+    $("#modal_label_inventario").text("Cantidad");
+    $("#modal_id_producto").val(datos_producto.codigo);
+    $("#modal_nombre_producto").val(datos_producto.nombre);
+    $("#modal_precio_compra").val(datos_producto.precio_compra);
+    $("#modal_precio_venta").val(datos_producto.precio_venta);
+    $("#modal_inventario").attr("placeholder", "Cantidad").val(datos_producto.existencia);
+    $("#modal_stock").val(datos_producto.stock);
+    $("#modal_familia").val(datos_producto.familia);
 }
-
 
 function buscar_producto(busqueda) {
     OFFSET = 0;
-    deshabilitar_para_transaccion();
+    esta_buscando = true;
+
     $.post('./modulos/inventario/buscar_producto.php', {
         busqueda: busqueda,
         limite: LIMITE,
@@ -182,67 +159,162 @@ function buscar_producto(busqueda) {
         respuesta = JSON.parse(respuesta);
         consultar_numero_total_productos_busqueda();
         dibujar_todos_los_productos(respuesta);
-        habilitar_para_transaccion();
     });
 }
 
-
 function escuchar_elementos() {
+    // EVENTO MODIFICADO: Agregar producto - ABRE MODAL
+    $("#agregar_producto").click(function (evento) {
+        evento.preventDefault();
+        evento.stopPropagation();
 
-    $("#porcentaje_utilidad").keyup(function () {
-        pCompra = $("#precio_compra").val();
+        // Limpiar y preparar formulario para AGREGAR
+        limpiar_formulario_modal();
+        esta_editando = false;
+        $("#modal_titulo").text("Registrar nuevo producto");
+        $("#modal_label_inventario").text("Inventario inicial");
+        $("#modal_inventario").attr("placeholder", "Inventario inicial");
+
+        // Mostrar modal
+        $("#modal_agregar_producto").modal("show");
+
+        // Enfocar el primer campo
+        setTimeout(function () {
+            $("#modal_id_producto").focus();
+        }, 500);
+
+        return false;
+    });
+
+    // EVENTO MODIFICADO: Editar producto - ABRE MODAL
+    $(document).on("click", ".editar", function (evento) {
+        evento.preventDefault();
+        esta_editando = true;
+        id_temporal_ayudante = $(this).data("id");
+        consultar_producto($(this).data("id"));
+
+        // Mostrar modal para editar
+        $("#modal_agregar_producto").modal("show");
+    });
+
+    // EVENTO NUEVO: Guardar producto en el modal
+    $("#modal_guardar_producto").click(function (evento) {
+        insertar_producto_modal();
+    });
+
+    // EVENTOS NUEVOS: Para el modal
+    $("#modal_agregar_producto").on("hidden.bs.modal", function () {
+        limpiar_formulario_modal();
+        esta_editando = false;
+    });
+
+    $("#modal_agregar_producto").on("shown.bs.modal", function () {
+        $("#modal_id_producto").focus();
+    });
+
+    // Funcionalidad del formulario modal
+    $("#modal_porcentaje_utilidad").keyup(function () {
+        pCompra = $("#modal_precio_compra").val();
         npCompra = parseFloat(pCompra);
-        pUtilidad = $("#porcentaje_utilidad").val();
+        pUtilidad = $("#modal_porcentaje_utilidad").val();
 
         pUtilidad /= 100;
         pPorcentaje = npCompra * pUtilidad;
 
         pVenta = pPorcentaje + npCompra;
 
-        $("#precio_venta").val((pVenta).toFixed(2));
-    })
+        $("#modal_precio_venta").val((pVenta).toFixed(2));
+    });
 
-    $("#chkPorcentaje").change(function () {
-        if ($("#chkPorcentaje").is(':checked')) {
-            $("#precio_venta").prop('disabled', true);
-            $("#precio_venta").parent().addClass("col-sm-6").removeClass("col-sm-12");
-            $("#porcentaje_utilidad").parent().addClass("col-sm-6").show();
+    $("#modal_chkPorcentaje").change(function () {
+        if ($("#modal_chkPorcentaje").is(':checked')) {
+            $("#modal_precio_venta").prop('disabled', true);
+            $("#modal_precio_venta").parent().addClass("col-sm-6").removeClass("col-sm-12");
+            $("#modal_porcentaje_utilidad").parent().addClass("col-sm-6").show();
         } else {
-            $("#precio_venta").prop('disabled', false).val("");
-            $("#precio_venta").parent().removeClass("col-sm-6").addClass("col-sm-12");
-            $("#porcentaje_utilidad").parent().removeClass("col-sm-6").hide();
-            $("#porcentaje_utilidad").val("");
+            $("#modal_precio_venta").prop('disabled', false).val("");
+            $("#modal_precio_venta").parent().removeClass("col-sm-6").addClass("col-sm-12");
+            $("#modal_porcentaje_utilidad").parent().removeClass("col-sm-6").hide();
+            $("#modal_porcentaje_utilidad").val("");
         }
     });
 
-    $("input#buscar_producto, input#nombre_producto").keyup(function (evento) {
+    $("#modal_precio_venta, #modal_precio_compra").keyup(function (evento) {
+        var precio_compra = $("#modal_precio_compra").val();
+        var precio_venta = $("#modal_precio_venta").val();
+        var utilidad = precio_venta - precio_compra;
+        if (precio_compra > 0 && precio_venta > 0 && utilidad > 0) {
+            $("#modal_mostrar_utilidad")
+                .show()
+                .text((utilidad).toFixed(2))
+                .parent()
+                .show();
+        }
+        else {
+            $("#modal_mostrar_utilidad")
+                .hide()
+                .text("")
+                .parent()
+                .hide();
+        }
+    });
+
+    // Resto de eventos existentes (sin cambios)
+    $("input#buscar_producto, input#modal_nombre_producto").keyup(function (evento) {
         if (evento.keyCode >= 64 && evento.keyCode <= 90) this.value = this.value.toUpperCase();
     });
 
-    $("#precio_venta").keyup(function (evento) {
-        if (evento.keyCode === 13) $("#inventario").focus();
+    $("#modal_precio_venta").keyup(function (evento) {
+        if (evento.keyCode === 13) $("#modal_inventario").focus();
     });
 
-    $("#inventario").keyup(function (evento) {
+    $("#modal_inventario").keyup(function (evento) {
         if (evento.keyCode === 13) {
-            $("#guardar_producto").click();
+            $("#modal_guardar_producto").click();
         }
     });
 
-    $("#buscar_producto").keyup(function (event) {
-        delay(function () {
-            if ($("#buscar_producto").val() !== busqueda_anterior) {
-                if ($("#buscar_producto").val().length > 0) {
-                    esta_buscando = true;
-                    buscar_producto($("#buscar_producto").val());
-                } else {
-                    esta_buscando = false;
-                    consultar_todos_los_productos();
-                }
-                busqueda_anterior = $("#buscar_producto").val();
+    // BUSCADOR SIMPLIFICADO - Sin complicaciones
+    $("#buscar_producto").on('input', function (event) {
+        var busquedaActual = $(this).val().trim();
+
+        // Solo buscar si el texto cambió
+        if (busquedaActual === busqueda_anterior) {
+            return;
+        }
+
+        // Clear cualquier timer anterior
+        clearTimeout(window.busquedaTimer);
+
+        // Timer para buscar después de que el usuario deje de escribir
+        window.busquedaTimer = setTimeout(function () {
+            if (busquedaActual.length > 0) {
+                esta_buscando = true;
+                buscar_producto(busquedaActual);
+            } else {
+                esta_buscando = false;
+                consultar_todos_los_productos();
             }
-        }, 200);
+            busqueda_anterior = busquedaActual;
+        }, 300);
     });
+
+    // También puedes agregar la tecla Enter para buscar inmediatamente
+    $("#buscar_producto").on('keypress', function (event) {
+        if (event.keyCode === 13) { // Enter
+            event.preventDefault();
+            var busquedaActual = $(this).val().trim();
+            if (busquedaActual.length > 0) {
+                esta_buscando = true;
+                buscar_producto(busquedaActual);
+            } else {
+                esta_buscando = false;
+                consultar_todos_los_productos();
+            }
+            busqueda_anterior = busquedaActual;
+        }
+    });
+
 
     $(document).on("click", "#cargar_productos_nuevos", function (evento) {
         if (OFFSET - LIMITE > 0) {
@@ -287,23 +359,6 @@ function escuchar_elementos() {
             $(this).tooltip("show");
             tooltip_esta_mostrado = true;
         }
-    });
-
-    $("#cancelar_producto_editado").click(function () {
-        esta_editando = false;
-        limpiar_formulario("div#contenedor_formulario");
-        $("#buscar_producto").focus();
-        $("#mostrar_resultados").parent().hide();
-        $("#contenedor_formulario").addClass("hidden");
-        $("#inventory").removeClass("hidden");
-    });
-
-    $(document).on("click", ".editar", function (evento) {
-        esta_editando = true;
-        id_temporal_ayudante = $(this).data("id");
-        consultar_producto($(this).data("id"));
-        $("#contenedor_formulario").removeClass("hidden");
-        $("#inventory").addClass("hidden");
     });
 
     $("#modal_agregar_piezas").on("hidden.bs.modal", function () {
@@ -361,39 +416,6 @@ function escuchar_elementos() {
         }
         if ($(this).val()) $(this).parent().removeClass('has-error');
         $mostrar_resultados.parent().hide();
-    });
-
-    $("#guardar_producto").click(function (evento) {
-        insertar_producto();
-    });
-
-    $("#agregar_producto").click(function (evento) {
-        $("#contenedor_formulario").removeClass("hidden");
-        $("#inventory").addClass("hidden");
-    });
-
-    $("#precio_venta, #precio_compra").keyup(function (evento) {
-        var precio_compra = $("#precio_compra").val();
-        var precio_venta = $("#precio_venta").val();
-        var utilidad = precio_venta - precio_compra;
-        if (precio_compra > 0 && precio_venta > 0 && utilidad > 0) {
-            $("#mostrar_utilidad")
-                .show()
-                .text((utilidad).toFixed(2))
-                .parent()
-                .show();
-        }
-        else {
-            $("#mostrar_utilidad")
-                .hide()
-                .text("")
-                .parent()
-                .hide();
-        }
-    });
-
-    $("#precio_venta").keypress(function (evento) {
-        if (!isNaN($(this).val())) $(this).tooltip("hide");
     });
 
     $("#eliminar_producto").click(function () {
@@ -467,7 +489,6 @@ function isInt(n) {
     return n % 1 === 0;
 }
 
-
 function eliminar_producto(id_temporal_ayudante) {
     deshabilitar_para_transaccion();
     $.post('./modulos/inventario/eliminar_producto.php', { rowid: id_temporal_ayudante }, function (respuesta) {
@@ -500,19 +521,17 @@ function eliminar_producto(id_temporal_ayudante) {
     });
 }
 
-
 function deshabilitar_para_eliminar() {
     $("#cancelar_confirmacion_eliminar, #eliminar_producto").prop("disabled", true);
 }
-
 
 function habilitar_para_eliminar() {
     $("#cancelar_confirmacion_eliminar, #eliminar_producto").prop("disabled", false);
 }
 
-
 function dibujar_todos_los_productos(productos) {
     $contenedor_productos.empty();
+
     if (productos.length <= 0) {
         $("#cargar_productos_nuevos, #cargar_productos_antiguos").hide();
         var html_contenedor = "<tr><td colspan='9'>"
@@ -540,6 +559,7 @@ function dibujar_todos_los_productos(productos) {
         }
         return;
     }
+
     $("#cargar_productos_nuevos, #cargar_productos_antiguos").show();
     $contenedor_productos
         .parent()
@@ -572,43 +592,27 @@ function dibujar_todos_los_productos(productos) {
                                 $("<div class='btn-actions'>")
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
                                             .addClass('eliminar btn-ms btn-danger btn-action btn-low')
                                             .attr('title', 'Eliminar producto')
-                                            .html(
-                                                $("<i>")
-                                                    .addClass('fa fa-trash')
-                                            )
+                                            .html($("<i>").addClass('fa fa-trash'))
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
                                             .addClass('editar btn-ms btn-warning btn-action btn-edit')
                                             .attr('title', 'Editar producto')
-                                            .html(
-                                                $("<i>")
-                                                    .addClass('fa fa-pencil')
-                                            )
+                                            .html($("<i>").addClass('fa fa-pencil'))
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
                                             .addClass('agregar-piezas btn-ms btn-success btn-action btn-add')
                                             .attr('title', 'Agregar piezas')
-                                            .html(
-                                                $("<i>")
-                                                    .addClass('fa fa-plus-circle')
-                                            )
+                                            .html($("<i>").addClass('fa fa-plus-circle'))
                                     )
                                     .append(
                                         $("<button data-id = '" + productos[i].rowid + "'>")
-                                            // MANTENER CLASES ORIGINALES PARA FUNCIONALIDAD
                                             .addClass('dar-baja btn-ms btn-info btn-action btn-remove')
                                             .attr('title', 'Dar de baja')
-                                            .html(
-                                                $("<i>")
-                                                    .addClass('fa fa-minus-circle')
-                                            )
+                                            .html($("<i>").addClass('fa fa-minus-circle'))
                                     )
                             )
                     )
@@ -616,22 +620,24 @@ function dibujar_todos_los_productos(productos) {
     }
 }
 
-
-function insertar_producto() {
-    if (validar_formulario("div#contenedor_formulario")) {
-        var id_producto = $("#id_producto").val(),
-            nombre_producto = $("#nombre_producto").val(),
-            precio_compra = $("#precio_compra").val(),
-            precio_venta = $("#precio_venta").val(),
-            inventario_inicial = $("#inventario").val(),
-            stock = $("#stock").val(),
-            familia = $("#familia").val(),
+// FUNCIÓN NUEVA: Insertar producto desde el modal
+function insertar_producto_modal() {
+    if (validar_formulario_modal()) {
+        var id_producto = $("#modal_id_producto").val(),
+            nombre_producto = $("#modal_nombre_producto").val(),
+            precio_compra = $("#modal_precio_compra").val(),
+            precio_venta = $("#modal_precio_venta").val(),
+            inventario_inicial = $("#modal_inventario").val(),
+            stock = $("#modal_stock").val(),
+            familia = $("#modal_familia").val(),
             datos_producto = [],
             utilidad = precio_venta - precio_compra;
+
         if (utilidad < 0) {
-            $("#precio_venta").focus().tooltip("show");
+            $("#modal_precio_venta").focus().tooltip("show");
             return;
         }
+
         datos_producto.push(
             id_producto,
             nombre_producto,
@@ -642,129 +648,109 @@ function insertar_producto() {
             stock,
             familia
         );
+
         var ruta = "./modulos/inventario/insertar_producto.php",
             texto_resultado = "<i class='fa fa-spinner fa-spin'></i> Registrando producto...";
+
         if (esta_editando) {
-            if (isNaN($("#inventario").val()) || $("#inventario").val() < ayudante_cantidad) {
-                $("#inventario").animateCss('shake');
-                $("#inventario").parent().addClass('has-error');
+            if (isNaN($("#modal_inventario").val()) || $("#modal_inventario").val() < ayudante_cantidad) {
+                $("#modal_inventario").animateCss('shake');
+                $("#modal_inventario").parent().addClass('has-error');
                 return;
             }
             ruta = "./modulos/inventario/editar_producto.php";
             texto_resultado = "<i class='fa fa-spinner fa-spin'></i> Guardando producto...";
             datos_producto.push(id_temporal_ayudante);
         }
-        console.log("Enviando los siguientes datos:", datos_producto);
-        $mostrar_resultados
-            .html("<i class='fa fa-spinner fa-spin'></i> Registrando producto...")
+
+        // CORRECCIÓN: Usar el selector correcto para el modal
+        $("#modal_mostrar_resultados")
+            .html(texto_resultado)
             .parent()
             .removeClass("alert-success alert-warning")
             .addClass('alert-warning')
-            .show("slow")
-            .scrollTop(0);
-        $("#contenedor_formulario").addClass("hidden");
-        $("#inventory").removeClass("hidden");
-        $("#alertsuccess").removeClass("hidden");
+            .show("slow");
+
         deshabilitar_para_transaccion();
         $.post(ruta, { datos_producto: datos_producto }, function (data, textStatus, xhr) {
             habilitar_para_transaccion();
             data = JSON.parse(data);
             switch (parseInt(data)) {
                 case 0:
-                    if (esta_editando) {
-                        $("label[for='inventario']").text("Inventario inicial");
-                        $("#inventario").attr("placeholder", "Inventario inicial");
-                        $("#cancelar_producto_editado").parent().hide();
-                    }
-                    $mostrar_resultados
-                        .html("<i class='fa fa-check'></i> ¡Correcto!")
+                    $("#modal_mostrar_resultados")
+                        .html("<i class='fa fa-check'></i> ¡Producto guardado exitosamente!")
                         .parent()
                         .removeClass('alert-success alert-warning alert-danger')
                         .addClass('alert-success')
-                        .delay(200)
+                        .show("slow")
+                        .delay(1000)
                         .hide("slow", function () {
+                            // CERRAR EL MODAL inmediatamente después del mensaje
+                            $("#modal_agregar_producto").modal("hide");
+
+                            // Limpiar el formulario
+                            limpiar_formulario_modal();
+                            $("#modal_mostrar_utilidad").hide().text("").parent().hide();
+
+                            // Actualizar la tabla de productos
                             consultar_todos_los_productos();
-                            limpiar_formulario("div#contenedor_formulario");
-                            $("#mostrar_utilidad").hide().text("").parent().hide();
-                            $("#id_producto").focus();
+
+                            // Mostrar alerta de éxito en la página principal
+                            mostrarAlertaExito();
                         });
                     break;
                 case 1:
-                    $mostrar_resultados
-                        .html(
-                            "<i class='fa fa-exclamation-circle'></i> " +
-                            "<strong>Error:</strong><br>Error en la base de datos.")
+                    $("#modal_mostrar_resultados")
+                        .html("<i class='fa fa-exclamation-circle'></i> <strong>Error:</strong><br>Error en la base de datos.")
                         .parent()
                         .removeClass('alert-success alert-warning alert-danger')
-                        .addClass('alert-danger').focus();
-                    $('html, body').animate({
-                        scrollTop: $mostrar_resultados.parent().offset().top
-                    }, 1000);
-                    return;
+                        .addClass('alert-danger')
+                        .show("slow");
                     break;
                 case 2:
-                    $mostrar_resultados
-                        .html(
-                            "<i class='fa fa-exclamation-circle'></i> " +
-                            "<strong>Error:</strong><br>El id del producto ya está registrado")
+                    $("#modal_mostrar_resultados")
+                        .html("<i class='fa fa-exclamation-circle'></i> <strong>Error:</strong><br>El id del producto ya está registrado")
                         .parent()
                         .removeClass('alert-success alert-warning alert-danger')
-                        .addClass('alert-danger').focus();
-                    $('html, body').animate({
-                        scrollTop: $mostrar_resultados.parent().offset().top
-                    }, 1000, function () {
-                        $('html, body').animate({
-                            scrollTop: $("#id_producto").offset().top
-                        }, 1000, function () {
-                            $("#id_producto").focus().animateCss("shake");
-                            $("#id_producto").focus().parent().addClass('has-error');
-                        });
-                    });
-                    return;
+                        .addClass('alert-danger')
+                        .show("slow");
+                    $("#modal_id_producto").focus().animateCss("shake").parent().addClass('has-error');
                     break;
                 default:
-                    // error sin manejar
+                    $("#modal_mostrar_resultados")
+                        .html("<i class='fa fa-exclamation-circle'></i> <strong>Error:</strong><br>Error desconocido")
+                        .parent()
+                        .removeClass('alert-success alert-warning alert-danger')
+                        .addClass('alert-danger')
+                        .show("slow");
                     break;
             }
-
             esta_editando = false;
         });
     }
 }
 
+// FUNCIÓN NUEVA: Mostrar alerta de éxito
+function mostrarAlertaExito() {
+    var alerta = $("#alertsuccess");
+    alerta.removeClass("hidden").show();
 
-function consultar_numero_total_productos_busqueda() {
-    $.post('./modulos/inventario/consultar_numero_total_productos_busqueda.php', { busqueda: $("#buscar_producto").val() }, function (respuesta) {
-        respuesta = JSON.parse(respuesta);
-        numero_total_productos = respuesta;
-    });
+    // Auto-ocultar después de 3 segundos
+    setTimeout(function () {
+        alerta.fadeOut(500, function () {
+            alerta.addClass("hidden");
+        });
+    }, 3000);
 }
 
-
-function consultar_todos_los_productos() {
-    $.post('./modulos/inventario/consultar_todos_los_productos.php', {
-        limite: LIMITE,
-        offset: OFFSET
-    }, function (respuesta) {
-        respuesta = JSON.parse(respuesta);
-        dibujar_todos_los_productos(respuesta);
-        consultar_numero_total_productos();
-    });
-}
-
-
-function limpiar_formulario(padre_formulario) {
-    $(padre_formulario + " input").val("").parent().removeClass('has-error');
-}
-
-
-function validar_formulario(padre_formulario) {
+// FUNCIÓN NUEVA: Validar formulario del modal
+function validar_formulario_modal() {
     var focus_fue_dado = false,
         todos_los_campos_llenos = true;
-    $(padre_formulario + " input").each(function () {
+
+    $("#modal_agregar_producto input").each(function () {
         if ($(this).data("requerido")) {
-            if (
-                $(this).val().length <= 0 || (($(this).attr("type") == "number") && (isNaN($(this).val())))) {
+            if ($(this).val().length <= 0 || (($(this).attr("type") == "number") && (isNaN($(this).val())))) {
                 todos_los_campos_llenos = false;
                 $(this).parent().addClass("has-error");
                 $(this).animateCss("shake");
@@ -776,4 +762,29 @@ function validar_formulario(padre_formulario) {
         }
     });
     return todos_los_campos_llenos;
+}
+
+// FUNCIÓN NUEVA: Limpiar formulario del modal
+function limpiar_formulario_modal() {
+    $("#modal_agregar_producto input").val("").parent().removeClass('has-error');
+    $("#modal_mostrar_resultados").parent().hide();
+    $("#modal_mostrar_utilidad").hide().text("").parent().hide();
+}
+
+function consultar_numero_total_productos_busqueda() {
+    $.post('./modulos/inventario/consultar_numero_total_productos_busqueda.php', { busqueda: $("#buscar_producto").val() }, function (respuesta) {
+        respuesta = JSON.parse(respuesta);
+        numero_total_productos = respuesta;
+    });
+}
+
+function consultar_todos_los_productos() {
+    $.post('./modulos/inventario/consultar_todos_los_productos.php', {
+        limite: LIMITE,
+        offset: OFFSET
+    }, function (respuesta) {
+        respuesta = JSON.parse(respuesta);
+        dibujar_todos_los_productos(respuesta);
+        consultar_numero_total_productos();
+    });
 }
