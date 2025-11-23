@@ -161,7 +161,7 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
                         <small>v2.7</small>
                     </h1>
                     <br>
-                    <h2>Desarrollado y mantenido por <a target="_blank" href="https://github.com/EmilioRXD">EmilioRXD</a></h2>
+                    <h2>Desarrollado y mantenido por <a target="_blank" href="https://github.com/HERRER4-1">Fabian Escalante | HERRER4-1</a></h2>
                 </div>
             </div>
             <div class="modal-footer">

@@ -98,7 +98,7 @@
                     <div class="row">
                         <div class="col-xs-12">
                             <div class="form-group">
-                                <label for="metodo_pago">Selecione el meotodo de pago</label>
+                                <label for="metodo_pago">Selecione el método de pago</label>
                                 <select class="form-control" id="metodo_pago">
                                     <option value="0">&nbsp; $ &nbsp;&nbsp;&nbsp; Efectivo</option>
                                     <option value="1">Bs. &nbsp; Efectivo</option>
