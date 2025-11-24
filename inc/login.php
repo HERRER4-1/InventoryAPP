@@ -19,7 +19,7 @@
                         autofocus
                         style="border-radius: 8px; border: 2px solid #e2e8f0; padding: 12px 15px 12px 40px; height: 48px; font-size: 15px; transition: all 0.3s;"
                     />
-                    <span class="glyphicon glyphicon-user form-control-feedback" style="left: 15px; color: #4a5568; line-height: 48px; font-size: 16px;"></span>
+                    <span class="glyphicon glyphicon-user form-control-feedback" style="left: 10px; color: #4a5568; line-height: 48px; font-size: 16px;"></span>
                 </div>
             </div>
             
@@ -33,7 +33,7 @@
                         placeholder=" Escribe tu contraseña"
                         style="border-radius: 8px; border: 2px solid #e2e8f0; padding: 12px 15px 12px 40px; height: 48px; font-size: 15px; transition: all 0.3s;"
                     />
-                    <span class="glyphicon glyphicon-lock form-control-feedback" style="left: 15px; color: #4a5568; line-height: 48px; font-size: 16px;"></span>
+                    <span class="glyphicon glyphicon-lock form-control-feedback" style="left: 10px; color: #4a5568; line-height: 48px; font-size: 16px;"></span>
                 </div>
             </div>
             
