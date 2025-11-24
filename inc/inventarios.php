@@ -173,10 +173,10 @@
                 <div class="modal-footer">
                     <div class="row">
                         <div class="col-xs-6">
-                            <button id="modal_guardar_producto" class="form-control btn btn-info">Guardar</button>
+                            <button id="modal_guardar_producto" class="form-control btn btn-success">Guardar</button>
                         </div>
                         <div class="col-xs-6">
-                            <button type="button" class="form-control btn btn-warning"
+                            <button type="button" class="form-control btn btn-danger"
                                 data-dismiss="modal">Cancelar</button>
                         </div>
                     </div>
@@ -211,7 +211,7 @@
                         </div>
                         <div class="col-xs-6">
                             <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
-                                class="form-control btn btn-warning">
+                                class="form-control btn btn-danger">
                                 <i class="fa fa-times"></i> Cancelar
                             </button>
                         </div>
@@ -521,7 +521,7 @@
     <script type="text/javascript" src="./js/inventarios.js"></script>
     <script type="text/javascript" src="./lib/np.js"></script>
 
-    <script>
+    <!-- <script>
         // Función para crear botones de opciones elegantes
         function crearBotonesOpciones(productoId) {
             return `
@@ -584,4 +584,4 @@
         jQuery(window).unload(function () {
             NProgress.start();
         });
-    </script>
+    </script> -->

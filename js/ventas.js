@@ -1,15 +1,3 @@
-/***
- *     __ __    ___  ____   ______   ____  _____
- *    |  T  |  /  _]|    \ |      T /    T/ ___/
- *    |  |  | /  [_ |  _  Y|      |Y  o  (   \_
- *    |  |  |Y    _]|  |  |l_j  l_j|     |\__  T
- *    l  :  !|   [_ |  |  |  |  |  |  _  |/  \ |
- *     \   / |     T|  |  |  |  |  |  |  |\    |
- *      \_/  l_____jl__j__j  l__j  l__j__j \___j
- *
- *    
- *    Entorno: Desarrollo
- */
 var productos_vender = [],
     ayudante_posicion = 0,
     puede_salir = true,
@@ -25,7 +13,7 @@ var productos_vender = [],
     totalBs = 0,
     EL_CLIENTE_USA_TICKET = true;
 
-var precioVerde = $("#dolar").text();
+var precioVerde = parseFloat($("#dolar").text().trim()) || 1;
 
 window.onbeforeunload = function () {
     if (puede_salir == false || productos_vender.length > 0) return "Todavía no has completado la venta.";
@@ -57,7 +45,7 @@ function Producto(rowid, codigo, nombre, cantidad, precio, posicion, familia, pr
     this.total = this.cantidad * this.precio_venta;
     this.familia = familia;
     this.precio_compra = parseFloat(precio_compra);
-    this.utilidad = (this.precio_venta - this.precio_compra >= 0 ? this.precio_venta - this.precio_compra : 0 );
+    this.utilidad = (this.precio_venta - this.precio_compra >= 0 ? this.precio_venta - this.precio_compra : 0);
 };
 
 
@@ -120,15 +108,15 @@ function agrega_producto_local(producto) {
     if (ya_esta_en_la_lista !== true) {
         var _producto = new
             Producto(
-            producto.rowid,
-            producto.codigo,
-            producto.nombre,
-            1,
-            producto.precio_venta,
-            ayudante_posicion,
-            producto.familia,
-            producto.precio_compra
-        );
+                producto.rowid,
+                producto.codigo,
+                producto.nombre,
+                1,
+                producto.precio_venta,
+                ayudante_posicion,
+                producto.familia,
+                producto.precio_compra
+            );
         productos_vender.push(_producto);
         ayudante_posicion++;
     }
@@ -158,6 +146,9 @@ function quitar_ultimo_producto() {
 }
 
 function dibujar_productos() {
+    if (!precioVerde || isNaN(precioVerde)) {
+        precioVerde = parseFloat($("#dolar").text().trim()) || 1;
+    }
     if (productos_vender.length <= 0) {
         $("#contenedor_tabla")
             .empty()
@@ -220,9 +211,9 @@ function dibujar_productos() {
 
                         $("<td>")
                             .html(productos_vender[i].nombre),
-                            
+
                         $("<td>")
-                            .html("Bs. " + (productos_vender[i].precio_venta*precioVerde).toFixed(2)),
+                            .html("Bs. " + (productos_vender[i].precio_venta * precioVerde).toFixed(2)),
 
                         $("<td>")
                             .html("$ " + productos_vender[i].precio_venta),
@@ -259,7 +250,7 @@ function dibujar_productos() {
     }
     ayudante_total = Math.round(ayudante_total * 100) / 100;
 
-    totalBs = ayudante_total*precioVerde;
+    totalBs = ayudante_total * precioVerde;
 
     $("#contenedor_total").text("Bs. " + (totalBs).toFixed(2)).parent().show();
     $("#contenedor_total_verde").text("$ " + ayudante_total).parent().show();
@@ -292,8 +283,25 @@ function habilita_para_venta() {
 /* funcion que realiza la venta, captura los datos del usuario y lo guarda en la base de datos */
 
 function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cambio, ticket) {
+    // Validar que precioVerde tenga un valor válido
+    if (!precioVerde || precioVerde === '' || isNaN(precioVerde)) {
+        precioVerde = parseFloat($("#dolar").text().trim()) || 1;
+        console.log("Precio verde corregido:", precioVerde);
+    }
+
     cambio = parseFloat(cambio);
     if (cambio < 0) cambio = 0;
+
+    // Debug: mostrar datos que se enviarán
+    console.log("=== DATOS PARA VENTA ===");
+    console.log("Productos:", productos);
+    console.log("Total:", total);
+    console.log("Total Bs:", totalBs);
+    console.log("Precio Verde:", precioVerde);
+    console.log("Método Pago:", metodo_pago);
+    console.log("Cambio:", cambio);
+    console.log("Ticket:", ticket);
+
     deshabilita_para_venta();
     $("#realizar_venta")
         .html(
@@ -303,49 +311,101 @@ function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cam
         .append(" Cargando...")
         .removeClass('btn-warning btn-info')
         .addClass('btn-warning');
+
     productos = JSON.stringify(productos);
     ticket = JSON.stringify(ticket);
     var numero_productos = dame_total_productos_locales();
     if (!EL_CLIENTE_USA_TICKET) ticket = false;
+
+    console.log("Enviando datos al servidor...");
+
     $.post('./modulos/ventas/realizar_venta.php', {
         "productos": productos,
         "total": total,
         "total_bs": totalBs,
         "precio_verde": precioVerde,
+        "metodo_pago": metodo_pago,
         "ticket": ticket,
-        "cambio": cambio,
-        "metodo_pago": metodo_pago
+        "cambio": cambio
     }, function (respuesta) {
+        console.log("Respuesta del servidor:", respuesta);
+
         habilita_para_venta();
         ayudante_posicion = 0;
-        respuesta = JSON.parse(respuesta);
-        if (respuesta === true) {
-            $("#realizar_venta")
-                .html(
-                    $("<i>")
-                        .addClass('fa fa-check-square')
-                )
-                .append(" ¡Venta correcta!")
-                .removeClass('btn-warning btn-info')
-                .addClass('btn-success');
-            // $("#modal_procesar_venta").modal("hide");
 
-            cancelar_venta();
-            // $("#codigo_producto").focus();
-            $("#realizar_factura").parent().show();
-            $("#pago_usuario").val("");
-            $("#contenedor_cambio").parent().hide();
-        } else {
-            console.log("Error, la respuesta es:", respuesta);
+        try {
+            respuesta = JSON.parse(respuesta);
+
+            if (respuesta === true) {
+                $("#realizar_venta")
+                    .html(
+                        $("<i>")
+                            .addClass('fa fa-check-square')
+                    )
+                    .append(" ¡Venta correcta!")
+                    .removeClass('btn-warning btn-info')
+                    .addClass('btn-success');
+
+                cancelar_venta();
+                $("#realizar_factura").parent().show();
+                $("#pago_usuario").val("");
+                $(".contenedor_cambio").parent().hide();
+
+                console.log("Venta procesada exitosamente");
+            } else {
+                console.log("Error en la venta, respuesta:", respuesta);
+                $("#realizar_venta")
+                    .html("Realizar venta")
+                    .removeClass('btn-warning btn-info')
+                    .addClass('btn-info');
+
+                alert("Error al procesar la venta. Verifica la consola para más detalles.");
+            }
+        } catch (e) {
+            console.error("Error parseando respuesta JSON:", e);
+            console.error("Respuesta cruda:", respuesta);
+
+            $("#realizar_venta")
+                .html("Error JSON")
+                .removeClass('btn-warning btn-info')
+                .addClass('btn-danger');
+
+            alert("Error de servidor: " + respuesta);
         }
+    }).fail(function (xhr, status, error) {
+        console.error("Error AJAX:", status, error);
+        console.error("Respuesta:", xhr.responseText);
+
+        habilita_para_venta();
+        $("#realizar_venta")
+            .html("Error conexión")
+            .removeClass('btn-warning btn-info')
+            .addClass('btn-danger');
+
+        alert("Error de conexión: " + error + "\nVerifica la consola para más detalles.");
     });
 }
 
 /* funcion que realiza la venta, captura los datos del usuario y lo guarda en la base de datos */
 
 function realizar_credito(nombre_cliente, numero_cliente, productos, total, metodo_pago, cambio, ticket) {
+    // Para crédito, usar precioVerde fijo ya que es en bolívares
+    var precioVerde = 1;
+    var totalBs = total; // En crédito, total ya está en Bs
+
     cambio = parseFloat(cambio);
     if (cambio < 0) cambio = 0;
+
+    // Debug: mostrar datos que se enviarán
+    console.log("=== DATOS PARA CRÉDITO ===");
+    console.log("Nombre Cliente:", nombre_cliente);
+    console.log("Número Cliente:", numero_cliente);
+    console.log("Productos:", productos);
+    console.log("Total:", total);
+    console.log("Método Pago:", metodo_pago);
+    console.log("Cambio:", cambio);
+    console.log("Ticket:", ticket);
+
     deshabilita_para_venta();
     $("#realizar_venta")
         .html(
@@ -355,39 +415,79 @@ function realizar_credito(nombre_cliente, numero_cliente, productos, total, meto
         .append(" Cargando...")
         .removeClass('btn-warning btn-info')
         .addClass('btn-warning');
+
     productos = JSON.stringify(productos);
     ticket = JSON.stringify(ticket);
     var numero_productos = dame_total_productos_locales();
     if (!EL_CLIENTE_USA_TICKET) ticket = false;
+
+    console.log("Enviando datos al servidor para crédito...");
+
     $.post('./modulos/creditos/realizar_credito.php', {
-        "nombre_cliente":nombre_cliente,
-        "numero_cliente":numero_cliente,
+        "nombre_cliente": nombre_cliente,
+        "numero_cliente": numero_cliente,
         "productos": productos,
         "total": total,
         "metodo_pago": metodo_pago,
         "ticket": ticket,
         "cambio": cambio
     }, function (respuesta) {
+        console.log("Respuesta del servidor (crédito):", respuesta);
+
         habilita_para_venta();
         ayudante_posicion = 0;
-        respuesta = JSON.parse(respuesta);
-        if (respuesta === true) {
+
+        try {
+            respuesta = JSON.parse(respuesta);
+
+            if (respuesta === true) {
+                $("#realizar_venta")
+                    .html(
+                        $("<i>")
+                            .addClass('fa fa-check-square')
+                    )
+                    .append(" ¡Crédito correcto!")
+                    .removeClass('btn-warning btn-info')
+                    .addClass('btn-info');
+
+                $("#modal_procesar_venta").modal("hide");
+                cancelar_venta();
+                $("#codigo_producto").focus();
+                $("#pago_usuario").val("");
+                $(".contenedor_cambio").parent().hide();
+
+                console.log("Crédito procesado exitosamente");
+            } else {
+                console.log("Error en el crédito, respuesta:", respuesta);
+                $("#realizar_venta")
+                    .html("Realizar crédito")
+                    .removeClass('btn-warning btn-info')
+                    .addClass('btn-info');
+
+                alert("Error al procesar el crédito. Verifica la consola para más detalles.");
+            }
+        } catch (e) {
+            console.error("Error parseando respuesta JSON (crédito):", e);
+            console.error("Respuesta cruda:", respuesta);
+
             $("#realizar_venta")
-                .html(
-                    $("<i>")
-                        .addClass('fa fa-check-square')
-                )
-                .append(" ¡Venta correcta!")
+                .html("Error JSON")
                 .removeClass('btn-warning btn-info')
-                .addClass('btn-info');
-            $("#modal_procesar_venta").modal("hide");
-            cancelar_venta();
-            $("#codigo_producto").focus();
-            $("#pago_usuario").val("");
-            $("#contenedor_cambio").parent().hide();
-        } else {
-            console.log("Error, la respuesta es:", respuesta);
+                .addClass('btn-danger');
+
+            alert("Error de servidor: " + respuesta);
         }
+    }).fail(function (xhr, status, error) {
+        console.error("Error AJAX (crédito):", status, error);
+        console.error("Respuesta:", xhr.responseText);
+
+        habilita_para_venta();
+        $("#realizar_venta")
+            .html("Error conexión")
+            .removeClass('btn-warning btn-info')
+            .addClass('btn-danger');
+
+        alert("Error de conexión: " + error + "\nVerifica la consola para más detalles.");
     });
 }
 
@@ -417,19 +517,19 @@ function escuchar_elementos() {
         $("#contenedor_total_modal_verde_10").parent().hide();
         if ($("#metodo_pago").val().trim() == 0) {
             dolar = 1;
-        } else if ($("#metodo_pago").val().trim() == 4){
-            
-                $("#contenedor_total_modal").text("Bs. " + (totalBs + (totalBs * 0.10)).toFixed(2)).parent().show();
-                $("#contenedor_total_modal_10").text("Bs. " + (totalBs).toFixed(2)).parent().show();
-                $("#contenedor_total_modal_verde").text("$ " + (total10).toFixed(2)).parent().show();
-                $("#contenedor_total_modal_verde_10").text("$ " + (total).toFixed(2)).parent().show();
+        } else if ($("#metodo_pago").val().trim() == 4) {
+
+            $("#contenedor_total_modal").text("Bs. " + (totalBs + (totalBs * 0.10)).toFixed(2)).parent().show();
+            $("#contenedor_total_modal_10").text("Bs. " + (totalBs).toFixed(2)).parent().show();
+            $("#contenedor_total_modal_verde").text("$ " + (total10).toFixed(2)).parent().show();
+            $("#contenedor_total_modal_verde_10").text("$ " + (total).toFixed(2)).parent().show();
 
             $(".credito").hide();
             $(".credito_input").removeClass("hidden");
             $("#chkEfectivoExacto").prop('checked', true);
             $("#pago_usuario").val((totalBs).toFixed(2));
             dolar = 0;
-        }else{
+        } else {
             dolar = 0;
         }
     })
@@ -457,10 +557,10 @@ function escuchar_elementos() {
     $("#cancelar_toda_la_venta").click(function () {
         cancelar_venta();
     });
-    $("#chkEfectivoExacto").change(function() {
-        if ($("#chkEfectivoExacto").is(':checked')){
+    $("#chkEfectivoExacto").change(function () {
+        if ($("#chkEfectivoExacto").is(':checked')) {
             $("#pago_usuario").prop('disabled', true);
-            if (dolar == 1){
+            if (dolar == 1) {
                 $("#pago_usuario").val((total).toFixed(2));
             } else {
                 $("#pago_usuario").val((totalBs).toFixed(2));
@@ -476,11 +576,11 @@ function escuchar_elementos() {
     $("#pago_usuario").keyup(function (evento) {
         $(this).parent().removeClass('has-error');
         var pago = $(this).val();
-        if(dolar==1){
+        if (dolar == 1) {
             cambioVerde = pago - total;
-            cambioBs = ( pago * precioVerde ) - totalBs;
+            cambioBs = (pago * precioVerde) - totalBs;
         } else {
-            cambioVerde = (pago / precioVerde ) - total;
+            cambioVerde = (pago / precioVerde) - total;
             cambioBs = pago - totalBs;
         }
         if (cambioVerde >= 0 && !isNaN(pago)) {
@@ -516,16 +616,16 @@ function escuchar_elementos() {
             4: 'Crédito',
         }
 
-        var metodo_pago     = switch_metodo_pago[$("#metodo_pago").val().trim()],
-            nombre_cliente  = $("#nombre_cliente").val(),
-            numero_cliente  = $("#numero_cliente").val(),
-            valor           = $("#metodo_pago").val().trim();
-            
+        var metodo_pago = switch_metodo_pago[$("#metodo_pago").val().trim()],
+            nombre_cliente = $("#nombre_cliente").val(),
+            numero_cliente = $("#numero_cliente").val(),
+            valor = $("#metodo_pago").val().trim();
+
         var pago = $("#pago_usuario").val(),
             cambio = pago - total;
         if (cambio >= 0 && !isNaN(pago) && valor != 4) {
             realizar_venta(productos_vender, total, totalBs, precioVerde, metodo_pago, cambio, $("#imprimir_ticket").prop("checked"));
-        } else if (cambio >= 0 && !isNaN(pago) && valor == 4 && nombre_cliente != ""){
+        } else if (cambio >= 0 && !isNaN(pago) && valor == 4 && nombre_cliente != "") {
             realizar_credito(nombre_cliente, numero_cliente, productos_vender, total10, metodo_pago, cambio, $("#imprimir_ticket").prop("checked"));
         } else {
             $("#nombre_cliente").animateCss("shake");
@@ -663,15 +763,15 @@ function autocompletado_input() {
 
 
 function comprueba_si_existe_codigo(codigo) {
-    $.post('./modulos/ventas/comprueba_si_existe_codigo.php', {"codigo": codigo}, function (respuesta) {
+    $.post('./modulos/ventas/comprueba_si_existe_codigo.php', { "codigo": codigo }, function (respuesta) {
         $("#codigo_producto")
             .val("")
             .trigger(
                 jQuery.Event(
                     'keyup', {
-                        keyCode: 27,
-                        which: 27
-                    }
+                    keyCode: 27,
+                    which: 27
+                }
                 )
             )
             .focus();

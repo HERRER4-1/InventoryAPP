@@ -163,7 +163,7 @@ function buscar_producto(busqueda) {
 }
 
 function escuchar_elementos() {
-    // EVENTO MODIFICADO: Agregar producto - ABRE MODAL
+    // Agregar producto - ABRE MODAL
     $("#agregar_producto").click(function (evento) {
         evento.preventDefault();
         evento.stopPropagation();
@@ -186,7 +186,7 @@ function escuchar_elementos() {
         return false;
     });
 
-    // EVENTO MODIFICADO: Editar producto - ABRE MODAL
+    // Editar producto - ABRE MODAL
     $(document).on("click", ".editar", function (evento) {
         evento.preventDefault();
         esta_editando = true;
@@ -620,7 +620,7 @@ function dibujar_todos_los_productos(productos) {
     }
 }
 
-// FUNCIÓN NUEVA: Insertar producto desde el modal
+// Insertar producto desde el modal
 function insertar_producto_modal() {
     if (validar_formulario_modal()) {
         var id_producto = $("#modal_id_producto").val(),
@@ -663,7 +663,7 @@ function insertar_producto_modal() {
             datos_producto.push(id_temporal_ayudante);
         }
 
-        // CORRECCIÓN: Usar el selector correcto para el modal
+        // Usar el selector correcto para el modal
         $("#modal_mostrar_resultados")
             .html(texto_resultado)
             .parent()
@@ -730,7 +730,7 @@ function insertar_producto_modal() {
     }
 }
 
-// FUNCIÓN NUEVA: Mostrar alerta de éxito
+// Mostrar alerta de éxito
 function mostrarAlertaExito() {
     var alerta = $("#alertsuccess");
     alerta.removeClass("hidden").show();
@@ -743,7 +743,7 @@ function mostrarAlertaExito() {
     }, 3000);
 }
 
-// FUNCIÓN NUEVA: Validar formulario del modal
+// Validar formulario del modal
 function validar_formulario_modal() {
     var focus_fue_dado = false,
         todos_los_campos_llenos = true;
@@ -764,7 +764,7 @@ function validar_formulario_modal() {
     return todos_los_campos_llenos;
 }
 
-// FUNCIÓN NUEVA: Limpiar formulario del modal
+// Limpiar formulario del modal
 function limpiar_formulario_modal() {
     $("#modal_agregar_producto input").val("").parent().removeClass('has-error');
     $("#modal_mostrar_resultados").parent().hide();
