@@ -26,7 +26,7 @@ if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
         <div class="navbar-custom-menu">
         <ul class="nav navbar-nav">
             <li>
-                <a href="divisas"><b>Bs. </b><b  id="dolar"><?php echo $precio_dolar;?></b></a>
+                <a href="divisas"><b>$ </b><b  id="dolar"><?php echo $precio_dolar;?></b></a>
             </li>
             <!-- Cierre de Sesión -->
             <li>

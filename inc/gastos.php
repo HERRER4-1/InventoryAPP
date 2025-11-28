@@ -12,7 +12,7 @@
                     <div class="col-sm-2"></div>
                     <div class="col-sm-8">
                         <div class="box box-primary" style="border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid #e3e6f0;">
-                            <div class="box-header with-border" style="background: linear-gradient(135deg, #119f1fd5 0%, #3fa906d8 100%); border-radius: 5px; padding: 20px;">
+                            <div class="box-header with-border" style="background:linear-gradient(135deg, #297fb9d4, #1d699cff); border-radius: 5px; padding: 20px;">
                                 <h4 class="text-center" style="color: white; margin: 0; font-weight: 600;">
                                     <i class="fa fa-plus-circle" style="margin-right: 8px;"></i>Registrar Nuevo Gasto
                                 </h4>
