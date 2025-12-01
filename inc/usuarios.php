@@ -2,49 +2,56 @@
     <div class="wrapper">
 
         <?php
-        if(!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
+        if (!isset($_SESSION))
+            exit("<script>window.location.href = '../';</script>");
         if ($_SESSION["administrador"] !== 1)
-            exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>');
+            exit('<div class="content-wrapper text-center" style="margin: 0; padding: 50px;">
+                    <h3>Acceso Restringido</h3>
+                    <p>Solamente el administrador puede ver esta sección</p>
+                    <i class="fa fa-lock fa-3x text-muted"></i>
+                  </div>');
         ?>
-        <link rel="stylesheet" href="./css/abc.css">
 
-        <!-- Right side column. Contains the navbar and content of the page -->
         <div class="content-wrapper" style="margin: 0;">
-            <!-- Main content -->
             <section class="content">
                 <div class="row">
-                    <div class="col-sm-2"></div>
-                    <div class="col-sm-8">
-                        <div class="box box-primary">
-                            <div class="box-header with-border">
-                                
-                                <button id="nuevo" class="btn btn-info form-control">Nuevo <i class="fa fa-user-plus"></i></button>
-                            
-                            </div><!-- /.box-header -->
+                    <div class="col-md-10 col-md-offset-1">
+                        <!-- Panel Principal -->
+                        <div class="box box-default">
+                            <div class="box-header">
+                                <h3 class="box-title" style="font-size: 18px; font-weight: 600;">
+                                    <i class="fa fa-users"></i> Gestión de Usuarios
+                                </h3>
+                                <div class="box-tools">
+                                    <button id="nuevo" class="btn btn-primary" style="padding: 6px 15px;">
+                                        <i class="fa fa-plus"></i> Agregar Usuario
+                                    </button>
+                                </div>
+                            </div>
                             <div class="box-body">
-                                <table id="tabla-contenedora" class="table table-bordered table-striped table-hover table-condensed">
-                                    <thead>
-                                    <tr>
-                                        <th>Nombre</th>
-                                        <th>Privilegios</th>
-                                        <th style="width:22em;">Opciones</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                </table>
-                            </div><!-- /.box-body -->
-                        </div><!-- /.box -->
-                    </div><!-- /.col -->
-                    <div class="col-sm-2"></div>
-                    <!-- /left column -->
-
-                </div><!-- /.row -->
-            </section><!-- /.content -->
+                                <div class="table-responsive">
+                                    <table id="tabla-contenedora" class="table table-bordered table-hover">
+                                        <thead>
+                                            <tr class="active">
+                                                <th style="width: 40%;">Usuario</th>
+                                                <th style="width: 30%;">Privilegios</th>
+                                                <th style="width: 30%; text-align: center;">Opciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Los datos se cargarán aquí -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 
-    <!-- MODAL-FORMUARIO -->
+    <!-- Modal Registrar Usuario -->
     <div id="modal_formulario" class="modal fade" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -56,21 +63,24 @@
                     <div class="form-group">
                         <label for="usuario">Nombre</label>
                         <input type="text" id="usuario" placeholder="Nombre" class="form-control">
-                        <span id="mostrar_si_existe">El nombre de usuario debe tener entre <strong>4 y 12</strong><br> carácteres, puede contener letras, números (excepto al inicio) y guiones bajos <strong>(_)</strong>.</span>
+                        <small class="text-muted">El nombre de usuario debe tener entre 4 y 12 caracteres, puede
+                            contener letras, números (excepto al inicio) y guiones bajos (_).</small>
                     </div>
                     <div class="form-group">
                         <label for="palabra_secreta">Contraseña</label>
                         <input type="password" id="palabra_secreta" placeholder="Contraseña" class="form-control">
-                        <span>La contraseña debe tener entre <strong>8 y 12</strong> carácteres, entre ellos debe haber al menos un dígito <strong>[0-9]</strong>, una letra mayúscula <strong>[A-Z]</strong> y una letra minúscula <strong>[a-z]</strong>.</span>
                     </div>
                     <div class="form-group">
-                        <label for="palabra_secreta">Confirmar contraseña</label>
-                        <input type="password" id="palabra_secreta_confirm" placeholder="Contraseña" class="form-control">
+                        <label for="palabra_secreta_confirm">Confirmar contraseña</label>
+                        <input type="password" id="palabra_secreta_confirm" placeholder="Confirmar contraseña"
+                            class="form-control">
+                        <small class="text-muted">La contraseña debe tener entre 8 y 12 caracteres, entre ellos debe
+                            haber al menos un dígito, una letra mayúscula y una letra minúscula.</small>
                     </div>
                     <div class="form-group">
-                        <div class="checkbox checkbox-warning checkbox-circle">
-                            <input checked="false" type="checkbox" id="administrador">
-                            <label for="administrador">
+                        <div class="checkbox" style="display: flex; align-items: center; margin: 0;">
+                            <input type="checkbox" id="administrador" value="1" style="margin: 0 8px 0 0;">
+                            <label for="administrador" style="margin: 0;">
                                 ¿Administrador?
                             </label>
                         </div>
@@ -89,9 +99,7 @@
                             <button id="guardar_usuario" class="form-control btn btn-success">Guardar</button>
                         </div>
                         <div class="col-xs-6">
-                            <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
-                                    class="form-control btn btn-warning">Cancelar
-                            </button>
+                            <button data-dismiss="modal" class="form-control btn btn-danger">Cancelar</button>
                         </div>
                     </div>
                 </div>
@@ -99,50 +107,43 @@
         </div>
     </div>
 
+    <!-- Modal Cambiar Contraseña -->
     <div id="modal_formulario_cambiar_pass" class="modal fade" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    <h4 class="modal-title" id="modal_change_password_title">Cambiar contraseña</h4>
+                    <h4 class="modal-title">Cambiar contraseña</h4>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="usuario">Nueva contraseña</label>
+                        <label for="new_password">Nueva contraseña</label>
                         <input type="password" id="new_password" placeholder="Nueva contraseña" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="usuario">Repite la nueva contraseña</label>
-                        <input type="password" id="confirm_new_password" placeholder="Confirmar contraseña" class="form-control">
+                        <label for="confirm_new_password">Repite la nueva contraseña</label>
+                        <input type="password" id="confirm_new_password" placeholder="Confirmar contraseña"
+                            class="form-control">
                     </div>
                 </div>
                 <div class="modal-footer">
                     <div class="row">
                         <div class="col-xs-6">
-                            <button id="cambiar_pass" class="form-control btn btn-success">Cambiar</button>
+                            <button id="cambiar_pass" class="form-control btn btn-warning">Cambiar</button>
                         </div>
                         <div class="col-xs-6">
-                            <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
-                                    class="form-control btn btn-warning">Cancelar
-                            </button>
+                            <button data-dismiss="modal" class="form-control btn btn-default">Cancelar</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- /.MODAL-FORMUARIO -->
 
     <!-- SCRIPTS -->
-    <!-- jQuery 2.1.3 -->
     <script src="./public/plugins/jQuery/jQuery-2.1.3.min.js"></script>
-    <!-- Bootstrap 3.3.2 JS -->
     <script src="./public/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-    <!-- SlimScroll -->
     <script src="./public/plugins/slimScroll/jquery.slimscroll.min.js" type="text/javascript"></script>
-    <!-- FastClick -->
     <script src='./public/plugins/fastclick/fastclick.min.js'></script>
-    <!-- AdminLTE App -->
     <script src="./public/dist/js/app.min.js" type="text/javascript"></script>
-
     <script src="./js/usuarios.js"></script>

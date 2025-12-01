@@ -6,7 +6,38 @@
             exit("<script>window.location.href = '../';</script>");
         ?>
         <?php if ($_SESSION["administrador"] !== 1)
-            exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>'); ?>
+            exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>');
+
+        // Obtener moneda local actual
+        require_once 'modulos/db.php';
+        function obtenerMonedaLocal()
+        {
+            global $base_de_datos;
+            $query = "SELECT moneda FROM tasas_cambio WHERE es_local = 1 LIMIT 1";
+            $stmt = $base_de_datos->query($query);
+
+            if ($stmt && $stmt->rowCount() > 0) {
+                $data = $stmt->fetch();
+                return $data['moneda'];
+            }
+            return 'USD';
+        }
+
+        $moneda_local = obtenerMonedaLocal();
+        $simbolos_moneda = [
+            'USD' => '$',
+            'VES' => 'Bs.',
+            'PEN' => 'S/',
+            'COP' => '$',
+            'MXN' => '$',
+            'ARS' => '$',
+            'BRL' => 'R$',
+            'CLP' => '$',
+            'GTQ' => 'Q',
+            'EUR' => '€'
+        ];
+        $simbolo_actual = $simbolos_moneda[$moneda_local] ?? '$';
+        ?>
 
         <!-- Right side column. Contains the navbar and content of the page -->
         <div class="content-wrapper" style="margin: 0;">
@@ -33,6 +64,14 @@
                                         </button>
                                     </div>
                                 </div>
+                                <div class="row">
+                                    <div class="col-xs-12 text-center" style="margin-top: 10px;">
+                                        <small class="text-muted">
+                                            <i class="fa fa-money"></i> Moneda actual:
+                                            <?php echo $moneda_local . ' (' . $simbolo_actual . ')'; ?>
+                                        </small>
+                                    </div>
+                                </div>
                             </div>
                             <div class="box-body">
                                 <div class="alert alert-success alert-dismissable hidden" id="alertsuccess">
@@ -47,9 +86,9 @@
                                             <tr>
                                                 <th class="text-center">Código</th>
                                                 <th class="text-center">Nombre</th>
-                                                <th class="text-center">P.Compra</th>
-                                                <th class="text-center">P.Venta</th>
-                                                <th class="text-center">Utilidad</th>
+                                                <th class="text-center">P.Compra (<?php echo $simbolo_actual; ?>)</th>
+                                                <th class="text-center">P.Venta (<?php echo $simbolo_actual; ?>)</th>
+                                                <th class="text-center">Utilidad (<?php echo $simbolo_actual; ?>)</th>
                                                 <th class="text-center">Stock</th>
                                                 <th class="text-center">Min</th>
                                                 <th class="text-center">Rubro</th>
@@ -86,6 +125,7 @@
             </section><!-- /.content -->
         </div>
     </div>
+
     <!--
 #################Comienzan los modales
 -->
@@ -97,6 +137,8 @@
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title" id="modal_titulo">Registrar nuevo producto</h4>
+                    <small class="text-muted">Precios en
+                        <?php echo $moneda_local . ' (' . $simbolo_actual . ')'; ?></small>
                 </div>
                 <div class="modal-body">
                     <div class="row">
@@ -114,22 +156,26 @@
                                             id="modal_nombre_producto" placeholder="Nombre del producto">
                                     </div>
                                     <div class="form-group">
-                                        <label for="modal_precio_compra">Precio de compra</label>
+                                        <label for="modal_precio_compra">Precio de compra
+                                            (<?php echo $simbolo_actual; ?>)</label>
                                         <input data-requerido="true" class="form-control" type="number"
-                                            id="modal_precio_compra" placeholder="Precio de compra">
+                                            id="modal_precio_compra" placeholder="Precio de compra" step="0.01">
                                     </div>
                                     <div class="row">
                                         <div class="form-group col-sm-12">
-                                            <label for="modal_precio_venta">Precio de venta</label>
+                                            <label for="modal_precio_venta">Precio de venta
+                                                (<?php echo $simbolo_actual; ?>)</label>
                                             <input data-toggle="tooltip"
                                                 title="El precio de venta no puede ser menor que el precio de compra."
                                                 data-placement="top" data-requerido="true" class="form-control"
-                                                type="number" id="modal_precio_venta" placeholder="Precio de venta">
+                                                type="number" id="modal_precio_venta" placeholder="Precio de venta"
+                                                step="0.01">
                                         </div>
                                         <div class="form-group" style="display: none;">
                                             <label for="modal_porcentaje_utilidad">Porcentaje de utilidad</label>
                                             <input data-toggle="tooltip" class="form-control" type="number"
-                                                id="modal_porcentaje_utilidad" placeholder="Porcentaje de utilidad">
+                                                id="modal_porcentaje_utilidad" placeholder="Porcentaje de utilidad"
+                                                step="0.01">
                                         </div>
                                         <div class="credito checkbox col-sm-12">
                                             <label>
@@ -139,7 +185,8 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <p style="display: none;" class="h5"><strong>Utilidad: </strong>$ <span
+                                        <p style="display: none;" class="h5"><strong>Utilidad:
+                                            </strong><?php echo $simbolo_actual; ?> <span
                                                 id="modal_mostrar_utilidad"></span></p>
                                     </div>
                                     <div class="form-group">
@@ -211,7 +258,7 @@
                         </div>
                         <div class="col-xs-6">
                             <button id="cancelar_confirmacion_eliminar" data-dismiss="modal"
-                                class="form-control btn btn-danger">
+                                class="form-control btn btn-warning">
                                 <i class="fa fa-times"></i> Cancelar
                             </button>
                         </div>
@@ -294,6 +341,11 @@
             </div>
         </div>
     </div>
+    <script>
+        // Pasar la moneda local a JavaScript
+        var monedaLocal = '<?php echo $moneda_local; ?>';
+        var simboloMoneda = '<?php echo $simbolo_actual; ?>';
+    </script>
 
     <!-- SCRIPTS -->
     <!-- jQuery 2.1.3 -->

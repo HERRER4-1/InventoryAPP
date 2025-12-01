@@ -489,34 +489,74 @@ function isInt(n) {
     return n % 1 === 0;
 }
 
-function eliminar_producto(id_temporal_ayudante) {
+function eliminar_producto(id_producto) {
     deshabilitar_para_transaccion();
-    $.post('./modulos/inventario/eliminar_producto.php', { rowid: id_temporal_ayudante }, function (respuesta) {
-        respuesta = JSON.parse(respuesta);
-        if (respuesta === true) {
+
+    console.log("Eliminando producto ID:", id_producto); // Para debug
+
+    $.post('./modulos/inventario/eliminar_producto.php', {
+        rowid: id_producto
+    }, function (respuesta) {
+        console.log("Respuesta del servidor:", respuesta); // Para debug
+
+        try {
+            respuesta = JSON.parse(respuesta);
+
+            if (respuesta === true) {
+                $("#mostrar_resultados_eliminar")
+                    .html("<i class='fa fa-check'></i> ¡Producto eliminado correctamente!")
+                    .parent()
+                    .removeClass("alert-warning alert-danger")
+                    .addClass('alert-success')
+                    .show("slow")
+                    .delay(1000)
+                    .hide("slow", function () {
+                        $("#modal_confirmar").modal("hide");
+                        habilitar_para_eliminar();
+                    });
+                consultar_todos_los_productos();
+            } else {
+                $("#mostrar_resultados_eliminar")
+                    .html("<strong>Error: </strong>" + (respuesta.toString() || "Error desconocido"))
+                    .parent()
+                    .removeClass("alert-warning alert-success")
+                    .addClass('alert-danger')
+                    .show("slow")
+                    .delay(3000)
+                    .hide("slow", function () {
+                        $("#modal_confirmar").modal("hide");
+                        habilitar_para_eliminar();
+                    });
+            }
+        } catch (e) {
+            console.error("Error parseando respuesta:", e);
             $("#mostrar_resultados_eliminar")
-                .html("<i class='fa fa-check'></i>¡Correcto!")
-                .parent()
-                .removeClass("alert-warning alert-success")
-                .addClass('alert-success')
-                .delay(200)
-                .hide("slow", function () {
-                    $("#modal_confirmar").modal("hide");
-                    habilitar_para_eliminar();
-                })
-            consultar_todos_los_productos();
-        } else {
-            $("#mostrar_resultados_eliminar")
-                .html("<strong>Error: </strong>" + respuesta.toString())
+                .html("<strong>Error: </strong>Respuesta inválida del servidor")
                 .parent()
                 .removeClass("alert-warning alert-success")
                 .addClass('alert-danger')
-                .delay(2000)
+                .show("slow")
+                .delay(3000)
                 .hide("slow", function () {
                     $("#modal_confirmar").modal("hide");
                     habilitar_para_eliminar();
-                })
+                });
         }
+
+        habilitar_para_transaccion();
+    }).fail(function (xhr, status, error) {
+        console.error("Error AJAX:", status, error);
+        $("#mostrar_resultados_eliminar")
+            .html("<strong>Error de conexión: </strong>" + error)
+            .parent()
+            .removeClass("alert-warning alert-success")
+            .addClass('alert-danger')
+            .show("slow")
+            .delay(3000)
+            .hide("slow", function () {
+                $("#modal_confirmar").modal("hide");
+                habilitar_para_eliminar();
+            });
         habilitar_para_transaccion();
     });
 }
@@ -581,9 +621,9 @@ function dibujar_todos_los_productos(productos) {
                     .append(
                         $('<td class="text-center">').html(codigo),
                         $('<td style="word-wrap: break-word; white-space: normal;">').html(nombre),
-                        $('<td class="text-center">').html("$ " + productos[i].precio_compra),
-                        $('<td class="text-center">').html("$ " + productos[i].precio_venta),
-                        $('<td class="text-center">').html("$ " + productos[i].utilidad),
+                        $('<td class="text-center">').html(simboloMoneda + " " + productos[i].precio_compra),
+                        $('<td class="text-center">').html(simboloMoneda + " " + productos[i].precio_venta),
+                        $('<td class="text-center">').html(simboloMoneda + " " + productos[i].utilidad),
                         $('<td class="text-center">').html(productos[i].existencia),
                         $('<td class="text-center">').html(productos[i].stock),
                         $('<td class="text-center">').html(productos[i].familia),

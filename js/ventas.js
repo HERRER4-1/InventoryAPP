@@ -9,11 +9,11 @@ var productos_vender = [],
     TECLA_F3 = 114,
     TECLA_ENTER = 13,
     TECLA_MENOS = 109,
-    dolar = 0,
-    totalBs = 0,
     EL_CLIENTE_USA_TICKET = true;
 
-var precioVerde = parseFloat($("#dolar").text().trim()) || 1;
+// Obtener moneda local desde las variables PHP (definidas en inc/ventas.php)
+var monedaLocal = typeof monedaLocal !== 'undefined' ? monedaLocal : 'USD';
+var simboloMoneda = typeof simboloMoneda !== 'undefined' ? simboloMoneda : '$';
 
 window.onbeforeunload = function () {
     if (puede_salir == false || productos_vender.length > 0) return "Todavía no has completado la venta.";
@@ -146,9 +146,6 @@ function quitar_ultimo_producto() {
 }
 
 function dibujar_productos() {
-    if (!precioVerde || isNaN(precioVerde)) {
-        precioVerde = parseFloat($("#dolar").text().trim()) || 1;
-    }
     if (productos_vender.length <= 0) {
         $("#contenedor_tabla")
             .empty()
@@ -158,7 +155,6 @@ function dibujar_productos() {
                     .html('Agrega productos al carrito<br><i class = "fa fa-4x fa-cart-plus"></i>')
             );
         $("#contenedor_total").parent().hide();
-        $("#contenedor_total_verde").parent().hide();
         return;
     }
 
@@ -179,16 +175,13 @@ function dibujar_productos() {
                                         .html('Producto'),
 
                                     $("<th>")
-                                        .html('Precio Bs'),
-
-                                    $("<th>")
-                                        .html('Precio $'),
+                                        .html('Precio ' + monedaLocal),
 
                                     $("<th>")
                                         .html('Cantidad'),
 
                                     $("<th>")
-                                        .html('Total'),
+                                        .html('Total ' + monedaLocal),
 
                                     $("<th>")
                                         .html('Quitar')
@@ -213,10 +206,7 @@ function dibujar_productos() {
                             .html(productos_vender[i].nombre),
 
                         $("<td>")
-                            .html("Bs. " + (productos_vender[i].precio_venta * precioVerde).toFixed(2)),
-
-                        $("<td>")
-                            .html("$ " + productos_vender[i].precio_venta),
+                            .html(simboloMoneda + " " + productos_vender[i].precio_venta.toFixed(2)),
 
                         $("<td>")
                             .html(
@@ -233,7 +223,7 @@ function dibujar_productos() {
                             ),
 
                         $("<td>")
-                            .html("$ " + Math.round(productos_vender[i].total * 100) / 100),
+                            .html(simboloMoneda + " " + (productos_vender[i].total).toFixed(2)),
 
                         $("<td>")
                             .html(
@@ -250,10 +240,9 @@ function dibujar_productos() {
     }
     ayudante_total = Math.round(ayudante_total * 100) / 100;
 
-    totalBs = ayudante_total * precioVerde;
+    // Mostrar solo el total en moneda local
+    $("#contenedor_total").text(simboloMoneda + " " + ayudante_total.toFixed(2)).parent().show();
 
-    $("#contenedor_total").text("Bs. " + (totalBs).toFixed(2)).parent().show();
-    $("#contenedor_total_verde").text("$ " + ayudante_total).parent().show();
     total = ayudante_total;
     total10 = total + (total * 0.10);
 }
@@ -263,10 +252,8 @@ function dibujar_productos() {
 function preparar_para_realizar_venta() {
     if (productos_vender.length > 0) {
         $("#modal_procesar_venta").modal("show");
-        $("#contenedor_total_modal").text("Bs. " + (totalBs).toFixed(2)).parent().show();
+        $("#contenedor_total_modal").text(simboloMoneda + " " + total.toFixed(2)).parent().show();
         $("#contenedor_total_modal_10").parent().hide();
-        $("#contenedor_total_modal_verde").text("$ " + (total).toFixed(2)).parent().show();
-        $("#contenedor_total_modal_verde_10").parent().hide();
     }
 }
 function deshabilita_para_venta() {
@@ -282,13 +269,7 @@ function habilita_para_venta() {
 
 /* funcion que realiza la venta, captura los datos del usuario y lo guarda en la base de datos */
 
-function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cambio, ticket) {
-    // Validar que precioVerde tenga un valor válido
-    if (!precioVerde || precioVerde === '' || isNaN(precioVerde)) {
-        precioVerde = parseFloat($("#dolar").text().trim()) || 1;
-        console.log("Precio verde corregido:", precioVerde);
-    }
-
+function realizar_venta(productos, total, metodo_pago, cambio, ticket) {
     cambio = parseFloat(cambio);
     if (cambio < 0) cambio = 0;
 
@@ -296,8 +277,6 @@ function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cam
     console.log("=== DATOS PARA VENTA ===");
     console.log("Productos:", productos);
     console.log("Total:", total);
-    console.log("Total Bs:", totalBs);
-    console.log("Precio Verde:", precioVerde);
     console.log("Método Pago:", metodo_pago);
     console.log("Cambio:", cambio);
     console.log("Ticket:", ticket);
@@ -319,11 +298,10 @@ function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cam
 
     console.log("Enviando datos al servidor...");
 
+    // SOLO enviar los parámetros que la función PHP espera
     $.post('./modulos/ventas/realizar_venta.php', {
         "productos": productos,
         "total": total,
-        "total_bs": totalBs,
-        "precio_verde": precioVerde,
         "metodo_pago": metodo_pago,
         "ticket": ticket,
         "cambio": cambio
@@ -389,10 +367,6 @@ function realizar_venta(productos, total, totalBs, precioVerde, metodo_pago, cam
 /* funcion que realiza la venta, captura los datos del usuario y lo guarda en la base de datos */
 
 function realizar_credito(nombre_cliente, numero_cliente, productos, total, metodo_pago, cambio, ticket) {
-    // Para crédito, usar precioVerde fijo ya que es en bolívares
-    var precioVerde = 1;
-    var totalBs = total; // En crédito, total ya está en Bs
-
     cambio = parseFloat(cambio);
     if (cambio < 0) cambio = 0;
 
@@ -511,32 +485,19 @@ function escuchar_elementos() {
         $("#chkEfectivoExacto").prop('checked', false);
         $(".credito").show();
         $(".credito_input").addClass("hidden").val("");
-        $("#contenedor_total_modal").text("Bs. " + (totalBs).toFixed(2)).parent().show();
+        $("#contenedor_total_modal").text(simboloMoneda + " " + total.toFixed(2)).parent().show();
         $("#contenedor_total_modal_10").parent().hide();
-        $("#contenedor_total_modal_verde").text("$ " + (total).toFixed(2)).parent().show();
-        $("#contenedor_total_modal_verde_10").parent().hide();
-        if ($("#metodo_pago").val().trim() == 0) {
-            dolar = 1;
-        } else if ($("#metodo_pago").val().trim() == 4) {
 
-            $("#contenedor_total_modal").text("Bs. " + (totalBs + (totalBs * 0.10)).toFixed(2)).parent().show();
-            $("#contenedor_total_modal_10").text("Bs. " + (totalBs).toFixed(2)).parent().show();
-            $("#contenedor_total_modal_verde").text("$ " + (total10).toFixed(2)).parent().show();
-            $("#contenedor_total_modal_verde_10").text("$ " + (total).toFixed(2)).parent().show();
+        if ($("#metodo_pago").val().trim() == 4) {
+            $("#contenedor_total_modal").text(simboloMoneda + " " + (total10).toFixed(2)).parent().show();
+            $("#contenedor_total_modal_10").text(simboloMoneda + " " + total.toFixed(2)).parent().show();
 
             $(".credito").hide();
             $(".credito_input").removeClass("hidden");
             $("#chkEfectivoExacto").prop('checked', true);
-            $("#pago_usuario").val((totalBs).toFixed(2));
-            dolar = 0;
-        } else {
-            dolar = 0;
+            $("#pago_usuario").val((total).toFixed(2));
         }
     })
-
-    // $("#imprimir_ticket").click(function () {
-    //     $("#pago_usuario").focus();
-    // });
 
     $(window).resize(function (event) {
         $("#codigo_producto").css("width", $(".btn-group.btn-group-justified").width());
@@ -545,13 +506,12 @@ function escuchar_elementos() {
         quitar_ultimo_producto();
     });
     $("#preparar_venta").click(function () {
-        dolar = 0;
         $(".credito").show();
         preparar_para_realizar_venta();
         $("#chkEfectivoExacto").prop('checked', false);
         $(".contenedor_cambio").parent().hide();
         $("#pago_usuario").val("").prop('disabled', false);
-        $("#metodo_pago").val(2);
+        $("#metodo_pago").val(0); // Cambiar a moneda local por defecto
         $(".credito_input").addClass("hidden").val("");
     });
     $("#cancelar_toda_la_venta").click(function () {
@@ -560,11 +520,7 @@ function escuchar_elementos() {
     $("#chkEfectivoExacto").change(function () {
         if ($("#chkEfectivoExacto").is(':checked')) {
             $("#pago_usuario").prop('disabled', true);
-            if (dolar == 1) {
-                $("#pago_usuario").val((total).toFixed(2));
-            } else {
-                $("#pago_usuario").val((totalBs).toFixed(2));
-            }
+            $("#pago_usuario").val((total).toFixed(2));
             $(".contenedor_cambio").parent().hide();
         } else {
             $("#pago_usuario").val("").prop('disabled', false);
@@ -576,27 +532,16 @@ function escuchar_elementos() {
     $("#pago_usuario").keyup(function (evento) {
         $(this).parent().removeClass('has-error');
         var pago = $(this).val();
-        if (dolar == 1) {
-            cambioVerde = pago - total;
-            cambioBs = (pago * precioVerde) - totalBs;
-        } else {
-            cambioVerde = (pago / precioVerde) - total;
-            cambioBs = pago - totalBs;
-        }
-        if (cambioVerde >= 0 && !isNaN(pago)) {
-            $("#contenedor_cambio_bs").text("Bs. " + (cambioBs).toFixed(2)).parent().show();
-            $("#contenedor_cambio_verde").text("$ " + (cambioVerde).toFixed(2)).parent().show();
-            // if (dolar == 1) {
-            //     $("#contenedor_cambio").text("$ " + (cambio).toFixed(2)).parent().show();
-            // } else{
-            //     $("#contenedor_cambio").text("Bs. " + (cambio).toFixed(2)).parent().show();
-            // }
+        var cambio = pago - total;
+
+        if (cambio >= 0 && !isNaN(pago)) {
+            $("#contenedor_cambio_bs").text(simboloMoneda + " " + (cambio).toFixed(2)).parent().show();
         } else {
             $(".contenedor_cambio").parent().hide();
         }
         if (evento.keyCode === 13) {
             if (cambio >= 0 && !isNaN(pago)) {
-                realizar_venta(productos_vender, total, cambio, $("#imprimir_ticket").prop("checked"));
+                realizar_venta(productos_vender, total, $("#metodo_pago").val(), cambio, $("#imprimir_ticket").prop("checked"));
             } else {
                 $(this).animateCss("shake");
                 $(this).parent().addClass('has-error');
@@ -609,10 +554,10 @@ function escuchar_elementos() {
     $("#realizar_venta").click(function () {
 
         const switch_metodo_pago = {
-            0: '$ Efectivo',
-            1: 'Bs. Efectivo',
-            2: 'Bs. Tarjeta',
-            3: 'Bs. Pago Movil',
+            0: simboloMoneda + ' Efectivo',
+            1: simboloMoneda + ' Tarjeta',
+            2: simboloMoneda + ' Transferencia',
+            3: simboloMoneda + ' Otro',
             4: 'Crédito',
         }
 
@@ -623,10 +568,11 @@ function escuchar_elementos() {
 
         var pago = $("#pago_usuario").val(),
             cambio = pago - total;
+
         if (cambio >= 0 && !isNaN(pago) && valor != 4) {
-            realizar_venta(productos_vender, total, totalBs, precioVerde, metodo_pago, cambio, $("#imprimir_ticket").prop("checked"));
+            realizar_venta(productos_vender, total, $("#metodo_pago").val(), cambio, $("#imprimir_ticket").prop("checked"));
         } else if (cambio >= 0 && !isNaN(pago) && valor == 4 && nombre_cliente != "") {
-            realizar_credito(nombre_cliente, numero_cliente, productos_vender, total10, metodo_pago, cambio, $("#imprimir_ticket").prop("checked"));
+            realizar_credito(nombre_cliente, numero_cliente, productos_vender, total10, $("#metodo_pago").val(), cambio, $("#imprimir_ticket").prop("checked"));
         } else {
             $("#nombre_cliente").animateCss("shake");
             $("#nombre_cliente").parent().addClass('has-error');
@@ -642,7 +588,7 @@ function escuchar_elementos() {
 
     $("#modal_procesar_venta").on("shown.bs.modal", function () {
         $("#chkEfectivoExacto").prop('checked', false);
-        $("#metodo_pago").focus().val(2);
+        $("#metodo_pago").focus().val(0);
         $(".credito").show();
         $(".credito_input").addClass("hidden").val("");
     });

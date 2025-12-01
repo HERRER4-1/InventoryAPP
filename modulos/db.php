@@ -1,4 +1,4 @@
-﻿<?php  
+<?php  
 $usuario = "root";
 $contraseña = "";
 const NOMBRE_BASE_DE_DATOS = "inventoryapp";
@@ -11,4 +11,3 @@ try {
 } catch (PDOException $e) {
 	echo json_encode( "Error fatal con la base de datos: " . $e->getMessage() );
 }
-?>

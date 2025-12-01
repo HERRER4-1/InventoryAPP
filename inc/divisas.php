@@ -2,24 +2,6 @@
 // Incluir conexión a base de datos
 require_once 'modulos/db.php';
 
-// DEBUG: Mostrar errores
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-echo "<!-- DEBUG: Script iniciado -->";
-
-// Incluir conexión a base de datos
-$ruta_db = RAIZ . "/modulos/db.php";
-echo "<!-- DEBUG: Ruta DB: $ruta_db -->";
-
-if (file_exists($ruta_db)) {
-    require_once $ruta_db;
-    echo "<!-- DEBUG: DB incluída -->";
-} else {
-    echo "<!-- DEBUG: ERROR - No existe: $ruta_db -->";
-    die("Error: No se puede cargar la base de datos");
-}
-
 // Verificar que la conexión existe
 if (!isset($base_de_datos)) {
     die("Error: No se pudo establecer conexión con la base de datos");
@@ -31,180 +13,342 @@ if (!isset($_SESSION))
 if ($_SESSION["administrador"] !== 1)
     exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>');
 
-// Función para formatear números (eliminar ceros decimales innecesarios)
-function formatearNumero($numero, $decimales = 4)
+// Clase mejorada para manejo de múltiples APIs
+class MultiExchangeRateAPI
 {
-    // Convertir a float y formatear
-    $numero_float = floatval($numero);
+    private $apis = [];
 
-    // Si es un número entero, mostrar sin decimales
-    if (is_int($numero_float + 0) && $numero_float == (int) $numero_float) {
-        return number_format($numero_float, 0);
+    public function __construct()
+    {
+        // Configurar múltiples APIs gratuitas
+        $this->apis = [
+            'exchangerate-api' => [
+                'url' => 'https://api.exchangerate-api.com/v4/latest/',
+                'free' => true
+            ],
+            'frankfurter' => [
+                'url' => 'https://api.frankfurter.app/latest?base=',
+                'free' => true
+            ],
+            'currency-api' => [
+                'url' => 'https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@1/latest/currencies/',
+                'free' => true,
+                'format' => 'json'
+            ]
+        ];
     }
 
-    // Si tiene decimales, mostrar máximo 4 decimales
-    return rtrim(rtrim(number_format($numero_float, $decimales, '.', ''), '0'), '.');
+    public function getRates($base_currency = 'USD')
+    {
+        // Intentar con cada API hasta que una funcione
+        foreach ($this->apis as $name => $api) {
+            $rates = $this->callAPI($name, $base_currency);
+            if ($rates && !empty($rates)) {
+                error_log("API exitosa: $name");
+                return $rates;
+            }
+        }
+
+        // Si todas fallan, usar tasas por defecto
+        error_log("Todas las APIs fallaron, usando tasas por defecto");
+        return $this->getDefaultRates();
+    }
+
+    private function callAPI($api_name, $base_currency)
+    {
+        $api = $this->apis[$api_name];
+
+        try {
+            $ch = curl_init();
+
+            switch ($api_name) {
+                case 'exchangerate-api':
+                    $url = $api['url'] . $base_currency;
+                    break;
+
+                case 'frankfurter':
+                    $url = $api['url'] . $base_currency;
+                    break;
+
+                case 'currency-api':
+                    $url = $api['url'] . strtolower($base_currency) . '.json';
+                    break;
+
+                default:
+                    return null;
+            }
+
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
+
+            $response = curl_exec($ch);
+            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($http_code === 200 && $response) {
+                $data = json_decode($response, true);
+                return $this->parseResponse($api_name, $data, $base_currency);
+            }
+
+        } catch (Exception $e) {
+            error_log("Error en API $api_name: " . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    private function parseResponse($api_name, $data, $base_currency)
+    {
+        switch ($api_name) {
+            case 'exchangerate-api':
+                return isset($data['rates']) ? $data['rates'] : null;
+
+            case 'frankfurter':
+                return isset($data['rates']) ? $data['rates'] : null;
+
+            case 'currency-api':
+                if (isset($data[strtolower($base_currency)])) {
+                    $rates = [];
+                    foreach ($data[strtolower($base_currency)] as $currency => $rate) {
+                        $rates[strtoupper($currency)] = $rate;
+                    }
+                    return $rates;
+                }
+                return null;
+
+            default:
+                return null;
+        }
+    }
+
+    private function getDefaultRates()
+    {
+        // Tasas por defecto razonables
+        return [
+            'USD' => 1,
+            'VES' => 36.50,
+            'EUR' => 0.92,
+            'PEN' => 3.78,
+            'COP' => 3950,
+            'CLP' => 880,
+            'ARS' => 365,
+            'GTQ' => 7.82,
+            'BRL' => 5.05,
+            'MXN' => 17.25
+        ];
+    }
 }
 
-// Función para obtener tasas actuales de la base de datos
-function obtenerTasasDeBaseDeDatos()
+// Función para obtener configuración de moneda
+function obtenerConfiguracionMoneda()
 {
     global $base_de_datos;
 
-    // Valores por defecto
-    $tasas = [
-        'VES' => 36.50,
-        'PEN' => 3.75,
-        'COP' => 3900,
-        'CLP' => 850,
-        'ARS' => 350,
-        'GTQ' => 7.80,
-        'BRL' => 5.20,
-        'MXN' => 20.50
-    ];
+    $query = "SELECT 
+                (SELECT moneda FROM tasas_cambio WHERE es_principal = 1 LIMIT 1) as moneda_principal,
+                (SELECT moneda FROM tasas_cambio WHERE es_local = 1 LIMIT 1) as moneda_local";
 
-    // Intentar obtener de la base de datos
-    $query = "SELECT moneda, tasa, DATE(actualizado) as fecha_actualizacion FROM tasas_cambio";
+    $stmt = $base_de_datos->query($query);
+
+    if ($stmt && $stmt->rowCount() > 0) {
+        $config = $stmt->fetch();
+        return [
+            'moneda_principal' => $config['moneda_principal'] ?: 'USD',
+            'moneda_local' => $config['moneda_local'] ?: 'VES'
+        ];
+    }
+
+    return [
+        'moneda_principal' => 'USD',
+        'moneda_local' => 'VES'
+    ];
+}
+
+// Función para guardar configuración de moneda
+function guardarConfiguracionMoneda($moneda_principal, $moneda_local)
+{
+    global $base_de_datos;
+
+    // Primero, quitar todas las banderas principales y locales
+    $query_reset = "UPDATE tasas_cambio SET es_principal = 0, es_local = 0";
+    $base_de_datos->exec($query_reset);
+
+    // Establecer nueva moneda principal
+    $query_principal = "UPDATE tasas_cambio SET es_principal = 1 WHERE moneda = :moneda_principal";
+    $stmt_principal = $base_de_datos->prepare($query_principal);
+    $stmt_principal->execute([':moneda_principal' => $moneda_principal]);
+
+    // Establecer nueva moneda local
+    $query_local = "UPDATE tasas_cambio SET es_local = 1 WHERE moneda = :moneda_local";
+    $stmt_local = $base_de_datos->prepare($query_local);
+    return $stmt_local->execute([':moneda_local' => $moneda_local]);
+}
+
+// Función para actualizar tasas automáticamente desde API
+function actualizarTasasDesdeAPI()
+{
+    global $base_de_datos;
+
+    $config = obtenerConfiguracionMoneda();
+    $api = new MultiExchangeRateAPI();
+    $rates = $api->getRates($config['moneda_principal']);
+
+    if ($rates) {
+        foreach ($rates as $moneda => $tasa) {
+            // Solo actualizar monedas que nos interesan
+            $monedas_soportadas = ['USD', 'VES', 'PEN', 'COP', 'CLP', 'ARS', 'GTQ', 'BRL', 'MXN', 'EUR'];
+
+            if (in_array($moneda, $monedas_soportadas)) {
+                // Verificar si existe la moneda
+                $check_query = "SELECT id, es_principal, es_local FROM tasas_cambio WHERE moneda = :moneda";
+                $stmt = $base_de_datos->prepare($check_query);
+                $stmt->execute([':moneda' => $moneda]);
+
+                // Preservar las banderas si ya existe
+                $es_principal = 0;
+                $es_local = 0;
+
+                if ($stmt->rowCount() > 0) {
+                    $existing = $stmt->fetch();
+                    $es_principal = $existing['es_principal'];
+                    $es_local = $existing['es_local'];
+
+                    // Actualizar
+                    $query = "UPDATE tasas_cambio SET tasa = :tasa, actualizado = NOW(), 
+                              es_principal = :es_principal, es_local = :es_local 
+                              WHERE moneda = :moneda";
+                } else {
+                    // Insertar
+                    $query = "INSERT INTO tasas_cambio (moneda, tasa, es_principal, es_local) 
+                              VALUES (:moneda, :tasa, :es_principal, :es_local)";
+                }
+
+                $stmt = $base_de_datos->prepare($query);
+                $stmt->execute([
+                    ':tasa' => $tasa,
+                    ':moneda' => $moneda,
+                    ':es_principal' => $es_principal,
+                    ':es_local' => $es_local
+                ]);
+            }
+        }
+        return true;
+    }
+
+    return false;
+}
+
+// Función para obtener tasas actuales
+function obtenerTasasActuales()
+{
+    global $base_de_datos;
+
+    $tasas = [];
+    $query = "SELECT moneda, tasa, actualizado, es_principal, es_local FROM tasas_cambio ORDER BY moneda";
     $result = $base_de_datos->query($query);
 
     if ($result && $result->rowCount() > 0) {
         while ($row = $result->fetch()) {
-            $tasas[$row['moneda']] = $row['tasa'];
-            // Guardar la fecha de actualización más reciente
-            if (!isset($GLOBALS['fecha_actualizacion']) || $row['fecha_actualizacion'] > $GLOBALS['fecha_actualizacion']) {
-                $GLOBALS['fecha_actualizacion'] = $row['fecha_actualizacion'];
-            }
+            $tasas[$row['moneda']] = [
+                'tasa' => $row['tasa'],
+                'fecha' => $row['actualizado'],
+                'es_principal' => $row['es_principal'],
+                'es_local' => $row['es_local']
+            ];
         }
     }
 
     return $tasas;
 }
 
-// Obtener tasas actuales
-$tasas_actuales = obtenerTasasDeBaseDeDatos();
-$precio_dolar = $tasas_actuales['VES'];
+// Función para formatear números
+function formatearNumero($numero, $decimales = 4)
+{
+    $numero_float = floatval($numero);
 
-// Asegurar que tenemos una fecha válida
-if (!isset($GLOBALS['fecha_actualizacion']) || empty($GLOBALS['fecha_actualizacion'])) {
-    $fecha_actualizacion = date('Y-m-d');
-} else {
-    $fecha_actualizacion = $GLOBALS['fecha_actualizacion'];
+    if (is_int($numero_float + 0) && $numero_float == (int) $numero_float) {
+        return number_format($numero_float, 0);
+    }
+
+    return rtrim(rtrim(number_format($numero_float, $decimales, '.', ''), '0'), '.');
 }
 
-// Función para obtener histórico de una moneda
-function obtenerHistoricoMoneda($moneda, $dias = 7)
+// Función para verificar si necesita actualización (evitar actualizar muy seguido)
+function necesitaActualizacion()
 {
     global $base_de_datos;
 
-    try {
-        $query = "SELECT DATE(actualizado) as fecha, tasa 
-                  FROM tasas_cambio 
-                  WHERE moneda = :moneda 
-                  AND DATE(actualizado) >= DATE_SUB(CURDATE(), INTERVAL :dias DAY)
-                  ORDER BY actualizado DESC";
-        $stmt = $base_de_datos->prepare($query);
-        $stmt->execute([
-            ':moneda' => $moneda,
-            ':dias' => $dias
-        ]);
+    $query = "SELECT MAX(actualizado) as ultima_actualizacion FROM tasas_cambio";
+    $stmt = $base_de_datos->query($query);
 
-        return $stmt->fetchAll();
-    } catch (Exception $e) {
-        return [];
-    }
-}
+    if ($stmt && $stmt->rowCount() > 0) {
+        $result = $stmt->fetch();
+        if ($result['ultima_actualizacion']) {
+            $ultima_actualizacion = strtotime($result['ultima_actualizacion']);
+            $ahora = time();
 
-// Función para calcular variación
-function calcularVariacion($moneda)
-{
-    global $base_de_datos;
-
-    // Obtener tasa actual
-    $query_actual = "SELECT tasa FROM tasas_cambio WHERE moneda = :moneda";
-    $stmt_actual = $base_de_datos->prepare($query_actual);
-    $stmt_actual->execute([':moneda' => $moneda]);
-    $tasa_actual = $stmt_actual->fetchColumn();
-
-    // Obtener tasa de ayer
-    $query_ayer = "SELECT tasa FROM tasas_cambio 
-                   WHERE moneda = :moneda 
-                   AND DATE(actualizado) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
-                   ORDER BY actualizado DESC LIMIT 1";
-    $stmt_ayer = $base_de_datos->prepare($query_ayer);
-    $stmt_ayer->execute([':moneda' => $moneda]);
-    $tasa_ayer = $stmt_ayer->fetchColumn();
-
-    if ($tasa_actual && $tasa_ayer) {
-        $variacion = (($tasa_actual - $tasa_ayer) / $tasa_ayer) * 100;
-        return number_format($variacion, 2);
-    }
-
-    return null;
-}
-
-// Inicializar fecha de actualización
-//$fecha_actualizacion = isset($GLOBALS['fecha_actualizacion']) ? $GLOBALS['fecha_actualizacion'] : date('Y-m-d');
-
-// Obtener tasas actuales
-$tasas_actuales = obtenerTasasDeBaseDeDatos();
-$precio_dolar = $tasas_actuales['VES'];
-
-// Procesar el formulario cuando se envía
-if (isset($_POST['enviar'])) {
-    // Mapeo de campos del formulario a códigos de moneda
-    $mapeo_monedas = [
-        'precio_dolar' => 'VES',
-        'precio_sol' => 'PEN',
-        'precio_peso_col' => 'COP',
-        'precio_peso_chileno' => 'CLP',
-        'precio_peso_arg' => 'ARS',
-        'precio_quetzal' => 'GTQ',
-        'precio_real' => 'BRL',
-        'precio_peso_mex' => 'MXN'
-    ];
-
-    foreach ($mapeo_monedas as $campo => $moneda) {
-        if (isset($_POST[$campo]) && !empty($_POST[$campo])) {
-            $tasa = floatval($_POST[$campo]);
-
-            // Verificar si existe la moneda (CON PDO Y PREPARED STATEMENTS)
-            $check_query = "SELECT id, tasa FROM tasas_cambio WHERE moneda = :moneda";
-            $stmt = $base_de_datos->prepare($check_query);
-            $stmt->execute([':moneda' => $moneda]);
-
-            if ($stmt->rowCount() > 0) {
-                $tasa_anterior = $stmt->fetch()['tasa'];
-
-                // Actualizar (CON PREPARED STATEMENT)
-                $query = "UPDATE tasas_cambio SET tasa = :tasa, actualizado = NOW() WHERE moneda = :moneda";
-                $stmt = $base_de_datos->prepare($query);
-                $stmt->execute([
-                    ':tasa' => $tasa,
-                    ':moneda' => $moneda
-                ]);
-            } else {
-                // Insertar (CON PREPARED STATEMENT)
-                $query = "INSERT INTO tasas_cambio (moneda, tasa) VALUES (:moneda, :tasa)";
-                $stmt = $base_de_datos->prepare($query);
-                $stmt->execute([
-                    ':moneda' => $moneda,
-                    ':tasa' => $tasa
-                ]);
-            }
+            // Actualizar máximo una vez cada 4 horas
+            return ($ahora - $ultima_actualizacion) > (4 * 3600);
         }
     }
 
-    // Recargar las tasas actualizadas
-    $tasas_actuales = obtenerTasasDeBaseDeDatos();
-    $precio_dolar = $tasas_actuales['VES'];
-
-    echo "<script>alert('Todas las tasas se guardaron correctamente');</script>";
+    return true;
 }
 
-// Obtener histórico para mostrar variaciones
-$variaciones = [];
-foreach (['VES', 'PEN', 'COP', 'CLP', 'ARS', 'GTQ', 'BRL', 'MXN'] as $moneda) {
-    $variaciones[$moneda] = calcularVariacion($moneda);
+// Procesar actualización automática
+if (isset($_POST['actualizar_auto'])) {
+    $resultado = actualizarTasasDesdeAPI();
+    if ($resultado) {
+        $mensaje = "success|Tasas actualizadas automáticamente";
+    } else {
+        $mensaje = "warning|Las tasas se mantienen (las APIs pueden estar temporalmente no disponibles)";
+    }
+}
+
+// Procesar configuración de moneda
+if (isset($_POST['guardar_configuracion'])) {
+    $moneda_principal = $_POST['moneda_principal'] ?? 'USD';
+    $moneda_local = $_POST['moneda_local'] ?? 'VES';
+
+    $resultado = guardarConfiguracionMoneda($moneda_principal, $moneda_local);
+    if ($resultado) {
+        $mensaje = "success|Configuración guardada correctamente";
+    } else {
+        $mensaje = "error|Error al guardar la configuración";
+    }
+}
+
+// Actualización automática silenciosa (solo si es necesario)
+if (necesitaActualizacion() && !isset($_POST['actualizar_auto'])) {
+    @actualizarTasasDesdeAPI(); // Silenciosa, no mostrar mensajes
+}
+
+// Procesar cambio de moneda via URL (sin guardar en BD)
+if (isset($_GET['moneda_principal']) && isset($_GET['moneda_local'])) {
+    $moneda_principal = $_GET['moneda_principal'];
+    $moneda_local = $_GET['moneda_local'];
+
+    // Validar que las monedas existen en nuestras tasas
+    if (isset($tasas_actuales[$moneda_principal]) && isset($tasas_actuales[$moneda_local])) {
+        $mensaje = "success|Monedas cambiadas temporalmente a $moneda_principal → $moneda_local";
+    } else {
+        $moneda_principal = $configuracion['moneda_principal'];
+        $moneda_local = $configuracion['moneda_local'];
+        $mensaje = "error|Una de las monedas seleccionadas no está disponible";
+    }
+}
+
+// Obtener datos actuales
+$configuracion = obtenerConfiguracionMoneda();
+$tasas_actuales = obtenerTasasActuales();
+
+// Si no se cambiaron via URL, usar la configuración de la BD
+if (!isset($_GET['moneda_principal'])) {
+    $moneda_principal = $configuracion['moneda_principal'];
+    $moneda_local = $configuracion['moneda_local'];
 }
 
 // Definir THEME si no está definido
@@ -219,23 +363,16 @@ if (!defined('THEME')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Tasas de Cambio con Histórico</title>
-    <!-- Bootstrap CSS -->
+    <title>Sistema Automático de Tasas de Cambio</title>
     <link rel="stylesheet" href="./public/bootstrap/css/bootstrap.min.css">
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="./public/plugins/font-awesome/css/font-awesome.min.css">
-    <!-- Theme style -->
     <link rel="stylesheet" href="./public/dist/css/AdminLTE.min.css">
-    <!-- Skin style -->
     <link rel="stylesheet" href="./public/dist/css/skins/_all-skins.min.css">
 </head>
 
 <body class="<?php echo THEME ?> sidebar-collapse sidebar-open">
     <div class="wrapper" style="background-color: #ecf0f5;">
-
-        <!-- Right side column. Contains the navbar and content of the page -->
         <div class="content-wrapper" style="margin: 0;">
-            <!-- Main content -->
             <section class="content">
                 <div class="row">
                     <div class="col-sm-2"></div>
@@ -243,448 +380,336 @@ if (!defined('THEME')) {
                         <div class="box box-primary">
                             <div class="box-header with-border">
                                 <h3 class="box-title text-center">
-                                    <i class="fa fa-exchange"></i> Sistema de Tasas de Cambio con Histórico
+                                    <i class="fa fa-exchange"></i> Sistema Automático de Tasas de Cambio
                                 </h3>
-                                <div class="pull-right">
-                                    <small class="text-muted">
-                                        <i class="fa fa-calendar"></i> Actualizado:
-                                        <?php echo date('d/m/Y', strtotime($fecha_actualizacion)); ?>
-                                    </small>
-                                </div>
-                            </div><!-- /.box-header -->
+                            </div>
                             <div class="box-body">
-                                <!-- Precio actual del dólar MEJORADO -->
+
+                                <?php if (isset($mensaje)):
+                                    list($tipo, $texto) = explode('|', $mensaje);
+                                    ?>
+                                    <div
+                                        class="alert alert-<?php echo $tipo === 'success' ? 'success' : ($tipo === 'warning' ? 'warning' : 'danger'); ?>">
+                                        <button type="button" class="close" data-dismiss="alert"
+                                            aria-hidden="true">×</button>
+                                        <i class="fa fa-<?php echo $tipo === 'success' ? 'check' : 'warning'; ?>"></i>
+                                        <?php echo $texto; ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- Configuración Principal -->
+                                <div class="box box-info">
+                                    <div class="box-header with-border">
+                                        <h3 class="box-title"><i class="fa fa-cog"></i> Configuración Principal</h3>
+                                    </div>
+                                    <div class="box-body">
+                                        <form method="POST">
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Moneda Principal del Sistema:</label>
+                                                        <select class="form-control" name="moneda_principal" required>
+                                                            <option value="USD" <?php echo $moneda_principal == 'USD' ? 'selected' : ''; ?>>Dólar Americano (USD)</option>
+                                                            <option value="EUR" <?php echo $moneda_principal == 'EUR' ? 'selected' : ''; ?>>Euro (EUR)</option>
+                                                        </select>
+                                                        <small class="text-muted">Moneda base para todas las
+                                                            conversiones</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Moneda Local para Mostrar:</label>
+                                                        <select class="form-control" name="moneda_local" required>
+                                                            <?php
+                                                            $monedas_locales = ['VES', 'PEN', 'COP', 'MXN', 'ARS', 'BRL', 'CLP', 'GTQ'];
+                                                            foreach ($monedas_locales as $moneda):
+                                                                if (isset($tasas_actuales[$moneda])):
+                                                                    ?>
+                                                                    <option value="<?php echo $moneda; ?>" <?php echo $moneda_local == $moneda ? 'selected' : ''; ?>>
+                                                                        <?php echo $moneda; ?>
+                                                                    </option>
+                                                                <?php endif; endforeach; ?>
+                                                        </select>
+                                                        <small class="text-muted">Moneda que se mostrará en el
+                                                            sistema</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button type="submit" name="guardar_configuracion" class="btn btn-primary">
+                                                <i class="fa fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Panel de Control -->
                                 <div class="row" style="margin-bottom: 20px;">
-                                    <div class="col-sm-12">
+                                    <div class="col-sm-6">
                                         <div class="info-box bg-green">
                                             <span class="info-box-icon"><i class="fa fa-dollar"></i></span>
                                             <div class="info-box-content">
-                                                <span class="info-box-text">Tasa de Cambio Actual</span>
-                                                <span class="info-box-number">
-                                                    1 USD = <?php echo formatearNumero($precio_dolar); ?> VES
-                                                    <?php if ($variaciones['VES']): ?>
-                                                        <small style="font-size: 14px; margin-left: 10px;">
-                                                            <?php
-                                                            $variacion = $variaciones['VES'];
-                                                            $color = $variacion > 0 ? 'red' : ($variacion < 0 ? 'green' : 'gray');
-                                                            $icono = $variacion > 0 ? 'fa-arrow-up' : ($variacion < 0 ? 'fa-arrow-down' : 'fa-minus');
-                                                            ?>
-                                                            <i class="fa <?php echo $icono; ?>"
-                                                                style="color: <?php echo $color; ?>"></i>
-                                                            <span style="color: <?php echo $color; ?>">
-                                                                <?php echo abs($variacion); ?>%
-                                                            </span>
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </span>
+                                                <span class="info-box-text">Moneda Principal</span>
+                                                <span class="info-box-number"><?php echo $moneda_principal; ?></span>
                                                 <div class="progress">
                                                     <div class="progress-bar" style="width: 100%"></div>
                                                 </div>
-                                                <span class="progress-description">
-                                                    Última actualización:
-                                                    <?php echo date('d/m/Y', strtotime($fecha_actualizacion)); ?>
-                                                    <?php if ($variaciones['VES']): ?>
-                                                        | Variación 24h:
-                                                        <span
-                                                            style="color: <?php echo $variaciones['VES'] > 0 ? 'red' : 'green'; ?>">
-                                                            <?php echo $variaciones['VES']; ?>%
-                                                        </span>
-                                                    <?php endif; ?>
-                                                </span>
+                                                <span class="progress-description">Base del sistema</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="info-box bg-blue">
+                                            <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                                            <div class="info-box-content">
+                                                <span class="info-box-text">Moneda Local</span>
+                                                <span class="info-box-number"><?php echo $moneda_local; ?></span>
+                                                <div class="progress">
+                                                    <div class="progress-bar" style="width: 100%"></div>
+                                                </div>
+                                                <span class="progress-description">Mostrada al usuario</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <form method="POST">
-                                    <h4
-                                        style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">
-                                        <i class="fa fa-cog"></i> Configurar Tasas vs Dólar
-                                    </h4>
-
-                                    <div class="alert alert-info">
-                                        <i class="fa fa-info-circle"></i>
-                                        Al guardar las tasas, se registrarán en el histórico para seguimiento de
-                                        variaciones.
-                                    </div>
-
-                                    <div class="row">
-                                        <!-- Monedas Latinoamericanas -->
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label for="precio_dolar">
-                                                    <i class="fa fa-usd"></i> Bolívar (VES)
-                                                    <?php if ($variaciones['VES']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['VES'] > 0 ? 'danger' : ($variaciones['VES'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['VES'] > 0 ? 'up' : ($variaciones['VES'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['VES']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">Bs.</span>
-                                                    <input class="form-control" type="number" name="precio_dolar"
-                                                        step="0.0001" placeholder="1 USD en Bs."
-                                                        value="<?php echo formatearNumero($tasas_actuales['VES']); ?>"
-                                                        required>
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Tasa local de referencia</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_sol">
-                                                    <i class="fa fa-sun-o"></i> Sol Peruano (PEN)
-                                                    <?php if ($variaciones['PEN']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['PEN'] > 0 ? 'danger' : ($variaciones['PEN'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['PEN'] > 0 ? 'up' : ($variaciones['PEN'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['PEN']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">PEN</span>
-                                                    <input class="form-control" type="number" name="precio_sol"
-                                                        step="0.0001" placeholder="1 USD en PEN"
-                                                        value="<?php echo formatearNumero($tasas_actuales['PEN']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 3.75 PEN = 1 USD</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_peso_col">
-                                                    <i class="fa fa-money"></i> Peso Colombiano (COP)
-                                                    <?php if ($variaciones['COP']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['COP'] > 0 ? 'danger' : ($variaciones['COP'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['COP'] > 0 ? 'up' : ($variaciones['COP'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['COP']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">COP</span>
-                                                    <input class="form-control" type="number" name="precio_peso_col"
-                                                        step="0.0001" placeholder="1 USD en COP"
-                                                        value="<?php echo formatearNumero($tasas_actuales['COP']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 3900 COP = 1 USD</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_peso_chileno">
-                                                    <i class="fa fa-money"></i> Peso Chileno (CLP)
-                                                    <?php if ($variaciones['CLP']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['CLP'] > 0 ? 'danger' : ($variaciones['CLP'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['CLP'] > 0 ? 'up' : ($variaciones['CLP'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['CLP']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">CLP</span>
-                                                    <input class="form-control" type="number" name="precio_peso_chileno"
-                                                        step="0.0001" placeholder="1 USD en CLP"
-                                                        value="<?php echo formatearNumero($tasas_actuales['CLP']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 850 CLP = 1 USD</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label for="precio_peso_arg">
-                                                    <i class="fa fa-money"></i> Peso Argentino (ARS)
-                                                    <?php if ($variaciones['ARS']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['ARS'] > 0 ? 'danger' : ($variaciones['ARS'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['ARS'] > 0 ? 'up' : ($variaciones['ARS'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['ARS']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">ARS</span>
-                                                    <input class="form-control" type="number" name="precio_peso_arg"
-                                                        step="0.0001" placeholder="1 USD en ARS"
-                                                        value="<?php echo formatearNumero($tasas_actuales['ARS']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 350 ARS = 1 USD</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_quetzal">
-                                                    <i class="fa fa-money"></i> Quetzal Guatemalteco (GTQ)
-                                                    <?php if ($variaciones['GTQ']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['GTQ'] > 0 ? 'danger' : ($variaciones['GTQ'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['GTQ'] > 0 ? 'up' : ($variaciones['GTQ'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['GTQ']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">GTQ</span>
-                                                    <input class="form-control" type="number" name="precio_quetzal"
-                                                        step="0.0001" placeholder="1 USD en GTQ"
-                                                        value="<?php echo formatearNumero($tasas_actuales['GTQ']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 7.80 GTQ = 1 USD</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_real">
-                                                    <i class="fa fa-money"></i> Real Brasileño (BRL)
-                                                    <?php if ($variaciones['BRL']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['BRL'] > 0 ? 'danger' : ($variaciones['BRL'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['BRL'] > 0 ? 'up' : ($variaciones['BRL'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['BRL']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">BRL</span>
-                                                    <input class="form-control" type="number" name="precio_real"
-                                                        step="0.0001" placeholder="1 USD en BRL"
-                                                        value="<?php echo formatearNumero($tasas_actuales['BRL']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 5.20 BRL = 1 USD</small>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="precio_peso_mex">
-                                                    <i class="fa fa-money"></i> Peso Mexicano (MXN)
-                                                    <?php if ($variaciones['MXN']): ?>
-                                                        <small
-                                                            class="text-<?php echo $variaciones['MXN'] > 0 ? 'danger' : ($variaciones['MXN'] < 0 ? 'success' : 'muted'); ?>">
-                                                            <i
-                                                                class="fa fa-arrow-<?php echo $variaciones['MXN'] > 0 ? 'up' : ($variaciones['MXN'] < 0 ? 'down' : 'right'); ?>"></i>
-                                                            <?php echo abs($variaciones['MXN']); ?>%
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <div class="input-group">
-                                                    <span class="input-group-addon">MXN</span>
-                                                    <input class="form-control" type="number" name="precio_peso_mex"
-                                                        step="0.0001" placeholder="1 USD en MXN"
-                                                        value="<?php echo formatearNumero($tasas_actuales['MXN']); ?>">
-                                                    <span class="input-group-addon">= 1 USD</span>
-                                                </div>
-                                                <small class="text-muted">Ej: 20.50 MXN = 1 USD</small>
-                                            </div>
+                                <!-- Tasas Actuales Simplificadas -->
+                                <div class="box box-success">
+                                    <div class="box-header with-border">
+                                        <h3 class="box-title"><i class="fa fa-list"></i> Tasa de Cambio Actual</h3>
+                                        <div class="box-tools pull-right">
+                                            <form method="POST" style="display: inline;">
+                                                <button type="submit" name="actualizar_auto"
+                                                    class="btn btn-success btn-xs">
+                                                    <i class="fa fa-refresh"></i> Actualizar Ahora
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            <button type="submit" name="enviar"
-                                                class="btn btn-success btn-block btn-lg">
-                                                <i class="fa fa-save"></i> Guardar Todas las Tasas
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-
-                                <!-- Resumen de tasas MEJORADO con histórico -->
-                                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-                                    <h4>
-                                        <i class="fa fa-list"></i> Resumen de Tasas Actuales con Variación
-                                    </h4>
-                                    <div class="table-responsive">
-                                        <table class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr class="bg-info">
-                                                    <th>Moneda</th>
-                                                    <th>Símbolo</th>
-                                                    <th>Tasa vs USD</th>
-                                                    <th>Variación 24h</th>
-                                                    <th>Última Actualización</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                    <div class="box-body">
+                                        <div class="row">
+                                            <div class="col-sm-12 text-center">
                                                 <?php
-                                                $monedas_info = [
-                                                    'VES' => ['Bolívar Venezolano', 'Bs.'],
-                                                    'PEN' => ['Sol Peruano', 'S/'],
-                                                    'COP' => ['Peso Colombiano', '$'],
-                                                    'CLP' => ['Peso Chileno', '$'],
-                                                    'ARS' => ['Peso Argentino', '$'],
-                                                    'GTQ' => ['Quetzal Guatemalteco', 'Q'],
-                                                    'BRL' => ['Real Brasileño', 'R$'],
-                                                    'MXN' => ['Peso Mexicano', '$']
-                                                ];
-
-                                                foreach ($monedas_info as $codigo => $info):
-                                                    list($nombre, $simbolo) = $info;
-                                                    $variacion = $variaciones[$codigo] ?? null;
-                                                    ?>
-                                                    <tr>
-                                                        <td><?php echo $nombre; ?></td>
-                                                        <td><strong><?php echo $codigo; ?></strong></td>
-                                                        <td><?php echo $simbolo . ' ' . formatearNumero($tasas_actuales[$codigo]); ?>
-                                                        </td>
-                                                        <td>
-                                                            <?php if ($variacion): ?>
-                                                                <span
-                                                                    class="label label-<?php echo $variacion > 0 ? 'danger' : ($variacion < 0 ? 'success' : 'default'); ?>">
-                                                                    <i
-                                                                        class="fa fa-arrow-<?php echo $variacion > 0 ? 'up' : ($variacion < 0 ? 'down' : 'right'); ?>"></i>
-                                                                    <?php echo abs($variacion); ?>%
-                                                                </span>
-                                                            <?php else: ?>
-                                                                <span class="label label-default">Sin datos</span>
-                                                            <?php endif; ?>
-                                                        </td>
-                                                        <td><?php echo date('d/m/Y', strtotime($fecha_actualizacion)); ?>
-                                                        </td>
-                                                    </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
+                                                $tasa_principal = $tasas_actuales[$moneda_principal]['tasa'] ?? 1;
+                                                $tasa_local = $tasas_actuales[$moneda_local]['tasa'] ?? 1;
+                                                $tasa_conversion = $tasa_local / $tasa_principal;
+                                                ?>
+                                                <div class="info-box bg-gradient-green"
+                                                    style="max-width: 500px; margin: 0 auto;">
+                                                    <div class="info-box-content">
+                                                        <span class="info-box-text"
+                                                            style="font-size: 18px; font-weight: bold;">
+                                                            TASA ACTUAL
+                                                        </span>
+                                                        <span class="info-box-number"
+                                                            style="font-size: 32px; margin: 15px 0;">
+                                                            1 <?php echo $moneda_principal; ?> =
+                                                            <?php echo formatearNumero($tasa_conversion); ?>
+                                                            <?php echo $moneda_local; ?>
+                                                        </span>
+                                                        <div class="progress">
+                                                            <div class="progress-bar" style="width: 100%"></div>
+                                                        </div>
+                                                        <span class="progress-description">
+                                                            <i class="fa fa-calendar"></i>
+                                                            Actualizado:
+                                                            <?php echo date('d/m/Y H:i', strtotime($tasas_actuales[$moneda_local]['fecha'])); ?>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Sección de Histórico -->
-                                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-                                    <h4>
-                                        <i class="fa fa-history"></i> Histórico de Tasas (Últimos 7 días)
-                                    </h4>
-                                    <div class="row">
-                                        <?php
-                                        // Mostrar histórico para las monedas principales
-                                        $monedas_principales = ['VES', 'PEN', 'COP'];
-                                        foreach ($monedas_principales as $moneda):
-                                            $historico = obtenerHistoricoMoneda($moneda, 7);
-                                            if (!empty($historico)):
-                                                ?>
-                                                <div class="col-sm-4">
-                                                    <div class="box box-default">
-                                                        <div class="box-header with-border">
-                                                            <h3 class="box-title"><?php echo $moneda; ?></h3>
+                                <!-- Calculadora de Divisas Simplificada -->
+                                <div class="box box-warning">
+                                    <div class="box-header with-border">
+                                        <h3 class="box-title"><i class="fa fa-calculator"></i> Calculadora de Divisas
+                                        </h3>
+                                    </div>
+                                    <div class="box-body">
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>Cantidad en <?php echo $moneda_principal; ?>:</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-dollar"></i>
+                                                        </span>
+                                                        <input type="number" class="form-control"
+                                                            id="cantidad_principal" value="1" step="0.01"
+                                                            placeholder="Ej: 100">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>Equivale a <?php echo $moneda_local; ?>:</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-money"></i>
+                                                        </span>
+                                                        <input type="number" class="form-control" id="cantidad_local"
+                                                            value="<?php echo formatearNumero($tasa_conversion); ?>"
+                                                            step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>&nbsp;</label>
+                                                    <button type="button" onclick="intercambiarMonedas()"
+                                                        class="btn btn-warning btn-block">
+                                                        <i class="fa fa-exchange"></i> Intercambiar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Conversión inversa -->
+                                        <div class="row" style="margin-top: 20px;">
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>Cantidad en <?php echo $moneda_local; ?>:</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-money"></i>
+                                                        </span>
+                                                        <input type="number" class="form-control"
+                                                            id="cantidad_local_inv" value="1" step="0.01"
+                                                            placeholder="Ej: 100">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>Equivale a <?php echo $moneda_principal; ?>:</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-dollar"></i>
+                                                        </span>
+                                                        <input type="number" class="form-control"
+                                                            id="cantidad_principal_inv"
+                                                            value="<?php echo formatearNumero(1 / $tasa_conversion); ?>"
+                                                            step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label>&nbsp;</label>
+                                                    <button type="button" onclick="calcularTodo()"
+                                                        class="btn btn-primary btn-block">
+                                                        <i class="fa fa-refresh"></i> Recalcular
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Resultados rápidos -->
+                                        <div class="row" style="margin-top: 20px;">
+                                            <div class="col-sm-12">
+                                                <h5><i class="fa fa-bolt"></i> Conversiones Rápidas</h5>
+                                                <div class="row text-center">
+                                                    <div class="col-sm-3">
+                                                        <div class="small-box bg-light-blue">
+                                                            <div class="inner">
+                                                                <h4>5 <?php echo $moneda_principal; ?></h4>
+                                                                <p>= <?php echo formatearNumero(5 * $tasa_conversion); ?>
+                                                                    <?php echo $moneda_local; ?></p>
+                                                            </div>
                                                         </div>
-                                                        <div class="box-body">
-                                                            <div class="table-responsive">
-                                                                <table class="table table-condensed">
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th>Fecha</th>
-                                                                            <th>Tasa</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        <?php foreach ($historico as $registro): ?>
-                                                                            <tr>
-                                                                                <td><?php echo date('d/m', strtotime($registro['fecha'])); ?>
-                                                                                </td>
-                                                                                <td><?php echo formatearNumero($registro['tasa']); ?>
-                                                                                </td>
-                                                                            </tr>
-                                                                        <?php endforeach; ?>
-                                                                    </tbody>
-                                                                </table>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="small-box bg-green">
+                                                            <div class="inner">
+                                                                <h4>10 <?php echo $moneda_principal; ?></h4>
+                                                                <p>= <?php echo formatearNumero(10 * $tasa_conversion); ?>
+                                                                    <?php echo $moneda_local; ?></p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="small-box bg-yellow">
+                                                            <div class="inner">
+                                                                <h4>20 <?php echo $moneda_principal; ?></h4>
+                                                                <p>= <?php echo formatearNumero(20 * $tasa_conversion); ?>
+                                                                    <?php echo $moneda_local; ?></p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="small-box bg-red">
+                                                            <div class="inner">
+                                                                <h4>50 <?php echo $moneda_principal; ?></h4>
+                                                                <p>= <?php echo formatearNumero(50 * $tasa_conversion); ?>
+                                                                    <?php echo $moneda_local; ?></p>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <?php
-                                            endif;
-                                        endforeach;
-                                        ?>
-                                    </div>
-                                </div>
-
-                                <!-- Calculadora de conversiones MEJORADA -->
-                                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-                                    <h4>
-                                        <i class="fa fa-calculator"></i> Calculadora de Divisas
-                                    </h4>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Cantidad:</label>
-                                                <input type="number" class="form-control" id="cantidad_convertir"
-                                                    placeholder="Ej: 100" value="1" step="0.01">
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>De:</label>
-                                                <select class="form-control" id="moneda_origen">
-                                                    <option value="USD">Dólar Americano (USD)</option>
-                                                    <option value="VES" selected>Bolívar (VES)</option>
-                                                    <option value="PEN">Sol Peruano (PEN)</option>
-                                                    <option value="COP">Peso Colombiano (COP)</option>
-                                                    <option value="CLP">Peso Chileno (CLP)</option>
-                                                    <option value="ARS">Peso Argentino (ARS)</option>
-                                                    <option value="GTQ">Quetzal (GTQ)</option>
-                                                    <option value="BRL">Real Brasileño (BRL)</option>
-                                                    <option value="MXN">Peso Mexicano (MXN)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>A:</label>
-                                                <select class="form-control" id="moneda_destino">
-                                                    <option value="USD" selected>Dólar Americano (USD)</option>
-                                                    <option value="VES">Bolívar (VES)</option>
-                                                    <option value="PEN">Sol Peruano (PEN)</option>
-                                                    <option value="COP">Peso Colombiano (COP)</option>
-                                                    <option value="CLP">Peso Chileno (CLP)</option>
-                                                    <option value="ARS">Peso Argentino (ARS)</option>
-                                                    <option value="GTQ">Quetzal (GTQ)</option>
-                                                    <option value="BRL">Real Brasileño (BRL)</option>
-                                                    <option value="MXN">Peso Mexicano (MXN)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>&nbsp;</label>
-                                                <!-- ELIMINADO: Botón de calcular ya que es automático -->
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            <div id="resultado_conversion"
-                                                style="padding: 15px; background: #f8f9fa; border-radius: 4px; border-left: 4px solid #007bff;">
-                                                <strong>Resultado: </strong><span id="texto_resultado">Los resultados se
-                                                    calculan automáticamente</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div><!-- /.box-body -->
-                        </div><!-- /.box -->
-                    </div><!-- /.col -->
-                    <div class="col-sm-2"></div>
-                </div><!-- /.row -->
-            </section><!-- /.content -->
+                            </div>
+                        </div>
+            </section>
         </div>
     </div>
 
-    <!-- SCRIPTS -->
     <script src="./public/plugins/jQuery/jQuery-2.1.3.min.js"></script>
-    <script src="./public/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-     <!-- jQuery 2.1.3 -->
+    <script src="./public/bootstrap/js/bootstrap.min.js"></script>
+
+    <script>
+        // Tasa de conversión actual
+        var tasaConversion = <?php echo $tasa_conversion; ?>;
+        var monedaPrincipal = '<?php echo $moneda_principal; ?>';
+        var monedaLocal = '<?php echo $moneda_local; ?>';
+        var intercambiado = false;
+
+        function calcularConversion() {
+            var cantidadPrincipal = parseFloat($('#cantidad_principal').val()) || 0;
+            var resultado = cantidadPrincipal * tasaConversion;
+
+            $('#cantidad_local').val(resultado.toFixed(2));
+        }
+
+        function calcularConversionInversa() {
+            var cantidadLocal = parseFloat($('#cantidad_local_inv').val()) || 0;
+            var resultado = cantidadLocal / tasaConversion;
+
+            $('#cantidad_principal_inv').val(resultado.toFixed(2));
+        }
+
+        function intercambiarMonedas() {
+            // Intercambiar valores entre los campos principales
+            var valorPrincipal = $('#cantidad_principal').val();
+            var valorLocal = $('#cantidad_local').val();
+
+            $('#cantidad_principal').val(valorLocal);
+            $('#cantidad_local').val(valorPrincipal);
+
+            // Recalcular
+            calcularConversion();
+        }
+
+        function calcularTodo() {
+            calcularConversion();
+            calcularConversionInversa();
+        }
+
+        // Calcular automáticamente al cambiar valores
+        $(document).ready(function () {
+            $('#cantidad_principal').on('input', calcularConversion);
+            $('#cantidad_local_inv').on('input', calcularConversionInversa);
+
+            // Calcular al cargar la página
+            calcularTodo();
+        });
+    </script>
+    <!-- SCRIPTS -->
+    <!-- jQuery 2.1.3 -->
     <script src="./public/plugins/jQuery/jQuery-2.1.3.min.js"></script>
     <!-- Bootstrap 3.3.2 JS -->
     <script src="./public/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
@@ -694,53 +719,6 @@ if (!defined('THEME')) {
     <script src='./public/plugins/fastclick/fastclick.min.js'></script>
     <!-- AdminLTE App -->
     <script src="./public/dist/js/app.min.js" type="text/javascript"></script>
-
-    <script>
-        // Tasas de cambio REALES desde PHP - TODAS funcionan
-        var tasas = {
-            'USD': 1,
-            'VES': <?php echo $tasas_actuales['VES']; ?>,
-            'PEN': <?php echo $tasas_actuales['PEN']; ?>,
-            'COP': <?php echo $tasas_actuales['COP']; ?>,
-            'CLP': <?php echo $tasas_actuales['CLP']; ?>,
-            'ARS': <?php echo $tasas_actuales['ARS']; ?>,
-            'GTQ': <?php echo $tasas_actuales['GTQ']; ?>,
-            'BRL': <?php echo $tasas_actuales['BRL']; ?>,
-            'MXN': <?php echo $tasas_actuales['MXN']; ?>
-        };
-
-        function calcularConversion() {
-            var cantidad = parseFloat($('#cantidad_convertir').val()) || 0;
-            var monedaOrigen = $('#moneda_origen').val();
-            var monedaDestino = $('#moneda_destino').val();
-
-            if (cantidad <= 0) {
-                $('#texto_resultado').html('<span style="color: #dc3545;">Ingrese una cantidad válida</span>');
-                return;
-            }
-
-            // Convertir a dólares primero
-            var enDolares = cantidad / tasas[monedaOrigen];
-            // Convertir de dólares a la moneda destino
-            var resultado = enDolares * tasas[monedaDestino];
-
-            // Formatear números para eliminar ceros innecesarios
-            var cantidadFormateada = cantidad === Math.floor(cantidad) ? cantidad.toFixed(0) : cantidad.toFixed(2);
-            var resultadoFormateado = resultado === Math.floor(resultado) ? resultado.toFixed(0) : resultado.toFixed(2);
-            var dolaresFormateados = enDolares === Math.floor(enDolares) ? enDolares.toFixed(0) : enDolares.toFixed(2);
-
-            var texto = cantidadFormateada + ' ' + monedaOrigen + ' = ' + resultadoFormateado + ' ' + monedaDestino;
-            var textoDolares = ' (' + dolaresFormateados + ' USD)';
-
-            $('#texto_resultado').html('<strong>' + texto + '</strong>' + textoDolares);
-        }
-
-        // Calcular automáticamente al cambiar valores
-        $(document).ready(function () {
-            $('#cantidad_convertir, #moneda_origen, #moneda_destino').on('input change', calcularConversion);
-            calcularConversion(); // Calcular al cargar la página
-        });
-    </script>
 
     <!-- Estilos personalizados para los botones de opciones -->
     <style>

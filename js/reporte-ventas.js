@@ -1,35 +1,25 @@
-/***
- *     ____     ___  ____    ___   ____  ______    ___        __ __    ___  ____   ______   ____  _____
- *    |    \   /  _]|    \  /   \ |    \|      T  /  _]      |  T  |  /  _]|    \ |      T /    T/ ___/
- *    |  D  ) /  [_ |  o  )Y     Y|  D  )      | /  [_ _____ |  |  | /  [_ |  _  Y|      |Y  o  (   \_
- *    |    / Y    _]|   _/ |  O  ||    /l_j  l_jY    _]     ||  |  |Y    _]|  |  |l_j  l_j|     |\__  T
- *    |    \ |   [_ |  |   |     ||    \  |  |  |   [_l_____jl  :  !|   [_ |  |  |  |  |  |  _  |/  \ |
- *    |  .  Y|     T|  |   l     !|  .  Y |  |  |     T       \   / |     T|  |  |  |  |  |  |  |\    |
- *    l__j\_jl_____jl__j    \___/ l__j\_j l__j  l_____j        \_/  l_____jl__j__j  l__j  l__j__j \___j
- *
- *    Última modificación: 09 de junio de 2016 por Parzibyte
- *    Entorno: Desarrollo
- */
 var un_dia_en_milisegundos = (24 * 60 * 60 * 1000),
     ayudante_total = 0,
-    ayudante_utilidad = 0.0;
+    ayudante_utilidad = 0.0,
+    ayudante_productos = 0;
+
 function Producto(numero, nombre) {
     this.numero = numero;
     this.nombre = nombre;
 }
 
-function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, total_bs, metodo_pago, usuario, familia, utilidad) {
+function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, metodo_pago, usuario, familia, utilidad, moneda) {
     this.numero_venta = numero_venta;
     this.fecha = fecha;
     this.lista_productos = [];
     this.numero_productos = parseFloat(numero_productos);
     this.total = total;
-    this.total_bs = total_bs;
-    this.lista_productos.push(new Producto(numero_productos, nombre_producto));
     this.metodo_pago = metodo_pago;
     this.usuario = usuario;
     this.familia = familia;
     this.utilidad = utilidad;
+    this.moneda = moneda;
+    this.lista_productos.push(new Producto(numero_productos, nombre_producto));
 }
 
 Venta.prototype.agrega_producto_lista = function (numero_productos, nombre_producto) {
@@ -50,6 +40,23 @@ Venta.prototype.productos_como_html = function () {
     return foo;
 };
 
+// Obtener símbolo de moneda
+function obtenerSimboloMoneda(moneda) {
+    var simbolos = {
+        'USD': '$',
+        'VES': 'Bs.',
+        'PEN': 'S/',
+        'COP': '$',
+        'MXN': '$',
+        'ARS': '$',
+        'BRL': 'R$',
+        'CLP': '$',
+        'GTQ': 'Q',
+        'EUR': '€'
+    };
+    return simbolos[moneda] || '$';
+}
+
 $(document).ready(function () {
     escuchar_elementos();
     poner_fechas();
@@ -58,6 +65,7 @@ $(document).ready(function () {
     });
     $("li#elem_reportes").addClass("active");
 });
+
 function consulta_familias(callback) {
     $.get("./modulos/familias/consultar_familias.php", function (familias) {
         var f = JSON.parse(familias);
@@ -65,6 +73,7 @@ function consulta_familias(callback) {
         callback();
     });
 }
+
 function fecha_justo_ahora() {
     var d = new Date($.now());
     var año = d.getFullYear();
@@ -76,27 +85,12 @@ function fecha_justo_ahora() {
     return año + "-" + mes + "-" + dia + "T" + hora + ":" + minutos;
 }
 
-
-function fecha_justamente_mañana() {
-    var d = new Date($.now() + un_dia_en_milisegundos);
-    var año = d.getFullYear();
-    var mes_temporal = d.getMonth() + 1;
-    var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
-    var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
-    return año + "-" + mes + "-" + dia + "T" + hora + ":" + minutos;
-}
-
-
 function fecha_de_hoy() {
     var d = new Date($.now());
     var año = d.getFullYear();
     var mes_temporal = d.getMonth() + 1;
     var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
     var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
     return año + "-" + mes + "-" + dia + "T00:00";
 }
 
@@ -106,16 +100,14 @@ function fecha_de_mañana() {
     var mes_temporal = d.getMonth() + 1;
     var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
     var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
     return año + "-" + mes + "-" + dia + "T23:59";
 }
-
 
 function poner_fechas() {
     $("#fecha_inicio").val(fecha_de_hoy());
     $("#fecha_fin").val(fecha_de_mañana());
 }
+
 function escuchar_elementos() {
     $("#fecha_inicio, #fecha_fin, #familia").on("change", function () {
         consulta_ventas_fecha($("#fecha_inicio").val(), $("#fecha_fin").val(), $("#familia").val());
@@ -126,16 +118,11 @@ function escuchar_elementos() {
         window.print();
     });
 }
+
 function llena_select_familias(familias) {
     var $contenedorFamilia = $("#familia");
-    $contenedorFamilia
-        .empty()
-        .append(
-            $("<option>", {
-                val: "*",
-                text: "--Todas--"
-            })
-        );
+    $contenedorFamilia.empty();
+
     familias.forEach(function (familia) {
         $contenedorFamilia.append(
             $("<option>", {
@@ -157,53 +144,47 @@ function consulta_ventas_fecha(fecha_inicio, fecha_fin, familia) {
             consulta_ventas_por_familia(fecha_inicio, fecha_fin);
             dibuja_tabla_ventas(respuesta);
         } else {
-            //Manejar error o respuesta
+            // Manejar error o respuesta vacía
+            $("#contenedor_tabla tbody").html('<tr><td colspan="5" class="text-center text-muted">No hay ventas en el período seleccionado</td></tr>');
         }
     });
 }
+
 function dibuja_tabla_ventas_por_familia(ventas) {
     var $contenedorReportePorFamilia = $("#contenedor_tabla_por_familia"),
         total_por_familia = 0.0,
         utilidad_por_familia = 0.0;
+
     $contenedorReportePorFamilia.empty();
+
+    if (ventas.length === 0) {
+        $contenedorReportePorFamilia.append(
+            '<tr><td colspan="3" class="text-center text-muted">No hay datos</td></tr>'
+        );
+        return;
+    }
+
     ventas.forEach(function (a) {
-            total_por_familia += parseFloat(a.total);
-            utilidad_por_familia += parseFloat(a.utilidad);
-            $contenedorReportePorFamilia
-                .append(
-                    '<tr>' +
-                    '<td>' +
-                    (a.familia === "" ? "--Sin familia--" : a.familia) +
-                    '</td>' +
-                    '<td>$ ' +
-                    a.total +
-                    '</td>' +
-                    '<td>' +
-                    '<strong>$ ' +
-                    a.utilidad +
-                    '</strong>' +
-                    '</td>' +
-                    '</tr>'
-                );
-        }
-    );
-    $contenedorReportePorFamilia
-        .append(
-            '<tr class="success">' +
-            '<td>' +
-            'Totales' +
-            '</td>' +
-            '<td>$ ' +
-            total_por_familia +
-            '</td>' +
-            '<td>' +
-            '<strong>$ ' +
-            utilidad_por_familia +
-            '</strong>' +
-            '</td>' +
+        total_por_familia += parseFloat(a.total);
+        utilidad_por_familia += parseFloat(a.utilidad);
+        $contenedorReportePorFamilia.append(
+            '<tr>' +
+            '<td>' + (a.familia === "" ? "--Sin familia--" : a.familia) + '</td>' +
+            '<td class="text-right">' + a.total + '</td>' +
+            '<td class="text-right"><strong>' + a.utilidad + '</strong></td>' +
             '</tr>'
         );
+    });
+
+    $contenedorReportePorFamilia.append(
+        '<tr class="success">' +
+        '<td><strong>Totales</strong></td>' +
+        '<td class="text-right"><strong>' + total_por_familia.toFixed(2) + '</strong></td>' +
+        '<td class="text-right"><strong>' + utilidad_por_familia.toFixed(2) + '</strong></td>' +
+        '</tr>'
+    );
 }
+
 function consulta_ventas_por_familia(fecha_inicio, fecha_fin) {
     $.post('./modulos/ventas/consultar_todas_las_ventas_por_familia.php', {
         fecha_inicio: fecha_inicio,
@@ -212,11 +193,10 @@ function consulta_ventas_por_familia(fecha_inicio, fecha_fin) {
         respuesta = JSON.parse(respuesta);
         if (respuesta !== false) {
             dibuja_tabla_ventas_por_familia(respuesta);
-        } else {
-            //Manejar error o respuesta
         }
     });
 }
+
 function dame_posicion_venta(ventas, numero_venta) {
     for (var i = ventas.length - 1; i >= 0; i--) {
         if (ventas[i].numero_venta === numero_venta) return i;
@@ -225,72 +205,34 @@ function dame_posicion_venta(ventas, numero_venta) {
 }
 
 function dibuja_tabla_ventas(ventas) {
-    $("#mostrar_total").text("").parent().hide();
-    $("#generar_reporte").hide();
-    $("#contenedor_tabla")
-        .empty();
-    if (ventas.length <= 0) return;
+    $("#mostrar_total, #mostrar_utilidad, #mostrar_productos").text("0");
+    $("#contenedor_tabla").empty();
+
+    if (ventas.length <= 0) {
+        $("#contenedor_tabla").html(
+            '<div class="text-center text-muted" style="padding: 40px;">' +
+            '<i class="fa fa-shopping-cart fa-3x"></i><br>' +
+            '<p>No hay ventas en el período seleccionado</p>' +
+            '</div>'
+        );
+        return;
+    }
+
     ayudante_total = 0;
     ayudante_utilidad = 0;
-    $("#contenedor_tabla")
-        .append(
-            $("<table>")
-                .addClass('table table-bordered table-striped table-hover table-condensed')
-                .append(
-                    $("<thead>")
-                        .append(
-                            $("<tr>")
-                                .append(
-                                    $("<th class='text-center'>")
-                                        .html('N°'),
+    ayudante_productos = 0;
 
-                                    $("<th>")
-                                        .html('Fecha'),
-
-                                    $("<th>")
-                                        .html('Productos'),
-
-                                    $("<th style='width: 8em;'>")
-                                        .html('N° Productos'),
-
-                                    $("<th>")
-                                        .html('Total Bs'),
-
-                                    $("<th>")
-                                        .html('Total $'),
-                                        
-                                    $("<th>")
-                                        .html('Utilidad'),
-
-                                    $("<th>")
-                                        .html('Metodo Pago'),
-
-                                    $("<th class='text-center'>")
-                                        .html('Usuario')
-                                )
-                        )
-                )
-                .append(
-                    $("<tbody>")
-                )
-        );
-    var ayudante_numero_venta = undefined,
-        numero_productos = 0.0;
     var ventas_totales = [];
-    var subtotal = 0,
-        subtotal_bs = 0,
-        subtotal_utilidad = 0;
-    for (var i = ventas.length - 1; i >= 0; i--) {
-        subtotal = ventas[i].total;
-        subtotal_bs = ventas[i].total_bs;
-        subtotal_utilidad = ventas[i].utilidad;
+    var ayudante_numero_venta = undefined;
+
+    // Agrupar ventas por número de venta
+    for (var i = 0; i < ventas.length; i++) {
         if (ayudante_numero_venta === ventas[i].numero_venta) {
             var posicion = dame_posicion_venta(ventas_totales, ventas[i].numero_venta);
             ventas_totales[posicion].agrega_producto_lista(ventas[i].numero_productos, ventas[i].nombre_producto);
-            ventas_totales[posicion].total = parseFloat(ventas_totales[posicion].total) + parseFloat(subtotal);
-            ventas_totales[posicion].total_bs = parseFloat(ventas_totales[posicion].total_bs);
-            ventas_totales[posicion].utilidad = parseFloat(ventas_totales[posicion].utilidad) + parseFloat(subtotal_utilidad);
-            numero_productos += parseFloat(ventas[i].numero_productos);
+            ventas_totales[posicion].total = parseFloat(ventas_totales[posicion].total) + parseFloat(ventas[i].total);
+            ventas_totales[posicion].utilidad = parseFloat(ventas_totales[posicion].utilidad) + parseFloat(ventas[i].utilidad);
+            ventas_totales[posicion].numero_productos += parseFloat(ventas[i].numero_productos);
         } else {
             ventas_totales.push(
                 new Venta(
@@ -298,38 +240,77 @@ function dibuja_tabla_ventas(ventas) {
                     ventas[i].fecha,
                     ventas[i].nombre_producto,
                     parseFloat(ventas[i].numero_productos),
-                    subtotal,
-                    subtotal_bs,
+                    parseFloat(ventas[i].total),
                     ventas[i].metodo_pago,
                     ventas[i].usuario,
                     ventas[i].familia,
-                    subtotal_utilidad
+                    parseFloat(ventas[i].utilidad),
+                    ventas[i].moneda
                 )
             );
             ayudante_numero_venta = ventas[i].numero_venta;
         }
     }
-    for (var i = ventas_totales.length - 1; i >= 0; i--) {
-        ayudante_total += parseFloat(ventas_totales[i].total);
-        ayudante_utilidad += parseFloat(ventas_totales[i].utilidad);
-        $("#contenedor_tabla tbody")
-            .append(
-                $("<tr>")
-                    .append(
-                        $("<td class='text-center'>").html(ventas_totales[i].numero_venta),
-                        $("<td>").html(ventas_totales[i].fecha),
-                        $("<td>").html(ventas_totales[i].productos_como_html()),
-                        $("<td>").html(ventas_totales[i].numero_productos),
-                        $("<td>").html("Bs. " + ventas_totales[i].total_bs),
-                        $("<td>").html("$ " + ventas_totales[i].total),
-                        $("<td>").html("$ " + ventas_totales[i].utilidad),
-                        $("<td>").html(ventas_totales[i].metodo_pago),
-                        $("<td class='text-center'>").html(ventas_totales[i].usuario)
-                    )
-            );
+
+    // Función para convertir código de método de pago a texto
+    function obtenerMetodoPagoTexto(codigo, moneda) {
+        var simbolo = obtenerSimboloMoneda(moneda);
+        var metodosPago = {
+            '0': simbolo + ' Efectivo',
+            '1': simbolo + ' Tarjeta',
+            '2': simbolo + ' Transferencia',
+            '3': simbolo + ' Pago Móvil',
+            '4': 'Crédito'
+        };
+        return metodosPago[codigo] || 'Desconocido';
     }
-    $("#contenedor_tabla").animateCss("fadeInUp");
-    $("#mostrar_total").text(ayudante_total).parent().show();
-    $("#mostrar_utilidad").text(ayudante_utilidad).parent().show();
-    $("#generar_reporte").show();
+    // Crear tabla
+    var $tabla = $(
+        '<table class="table table-bordered table-striped table-hover">' +
+        '<thead>' +
+        '<tr class="bg-gray">' +
+        '<th class="text-center">N° Venta</th>' +
+        '<th class="text-center">Fecha</th>' +
+        '<th>Productos</th>' +
+        '<th class="text-center">Cantidad</th>' +
+        '<th class="text-center">Total</th>' +
+        '<th class="text-center">Utilidad</th>' +
+        '<th class="text-center">Método Pago</th>' +
+        '<th class="text-center">Usuario</th>' +
+        '</tr>' +
+        '</thead>' +
+        '<tbody></tbody>' +
+        '</table>'
+    );
+
+    // Llenar tabla
+    ventas_totales.forEach(function (venta) {
+        ayudante_total += venta.total;
+        ayudante_utilidad += venta.utilidad;
+        ayudante_productos += venta.numero_productos;
+
+        var simbolo = obtenerSimboloMoneda(venta.moneda);
+
+        $tabla.find('tbody').append(
+            '<tr>' +
+            '<td class="text-center">' + venta.numero_venta + '</td>' +
+            '<td class="text-center">' + venta.fecha + '</td>' +
+            '<td>' + venta.productos_como_html() + '</td>' +
+            '<td class="text-center">' + venta.numero_productos + '</td>' +
+            '<td class="text-center"><strong>' + simbolo + ' ' + venta.total.toFixed(2) + '</strong></td>' +
+            '<td class="text-center">' + simbolo + ' ' + venta.utilidad.toFixed(2) + '</td>' +
+            '<td class="text-center">' + obtenerMetodoPagoTexto(venta.metodo_pago, venta.moneda) + '</td>' +
+            '<td class="text-center">' + venta.usuario + '</td>' +
+            '</tr>'
+        );
+    });
+
+    $("#contenedor_tabla").html($tabla);
+
+    // Actualizar totales
+    $("#mostrar_total").text(ayudante_total.toFixed(2));
+    $("#mostrar_utilidad").text(ayudante_utilidad.toFixed(2));
+    $("#mostrar_productos").text(ayudante_productos);
+
+    $("#contenedor_tabla").hide().fadeIn(500);
 }
