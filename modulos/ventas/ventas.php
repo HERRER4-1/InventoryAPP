@@ -150,11 +150,15 @@ function hacer_credito($nombre_cliente, $numero_cliente, $productos, $total, $me
     foreach ($productos as $producto) {
         $todo_correcto = $todo_correcto and quitar_piezas($producto->cantidad, $producto->rowid);
         $sentencia = $base_de_datos->prepare("INSERT INTO creditos(delet, numero_credito, nombre_cliente, numero_cliente, codigo_producto, nombre_producto, total, totalR, fecha, numero_productos, metodo_pago, usuario, familia, utilidad) VALUES (?, ?, ?, ?, ?, ?,?,?,?, ?, ?, ?, ?, ?);");
+
+        // Convertir número vacío a NULL
+        $numero_cliente_valor = (empty($numero_cliente) || $numero_cliente === '') ? null : $numero_cliente;
+
         $resultado_sentencia = $sentencia->execute(array(
             $delet,
             $numero_credito,
             $nombre_cliente,
-            $numero_cliente,
+            $numero_cliente_valor,  // Usar el valor convertido
             $producto->codigo,
             $producto->nombre,
             $total,

@@ -415,20 +415,38 @@ function realizar_credito(nombre_cliente, numero_cliente, productos, total, meto
             respuesta = JSON.parse(respuesta);
 
             if (respuesta === true) {
+                // Mismo efecto visual que venta normal
                 $("#realizar_venta")
                     .html(
                         $("<i>")
                             .addClass('fa fa-check-square')
                     )
                     .append(" ¡Crédito correcto!")
-                    .removeClass('btn-warning btn-info')
-                    .addClass('btn-info');
+                    .removeClass('btn-warning btn-info btn-danger')
+                    .addClass('btn-success')
+                    
+                // Agregar animación si tienes animateCss en tu sistema
+                if (typeof $.fn.animateCss !== 'undefined') {
+                    $("#realizar_venta").animateCss("bounce");
+                }
 
-                $("#modal_procesar_venta").modal("hide");
-                cancelar_venta();
-                $("#codigo_producto").focus();
-                $("#pago_usuario").val("");
-                $(".contenedor_cambio").parent().hide();
+                // Mostrar el mensaje por 1 segundo antes de cerrar
+                setTimeout(function () {
+                    $("#modal_procesar_venta").modal("hide");
+                    cancelar_venta();
+                    $("#codigo_producto").focus();
+                    $("#pago_usuario").val("");
+                    $(".contenedor_cambio").parent().hide();
+
+                    // Restaurar el botón después de 2 segundos (igual que venta normal)
+                    setTimeout(function () {
+                        $("#realizar_venta")
+                            .html("Realizar venta")
+                            .removeClass('btn-success btn-info btn-danger')
+                            .addClass('btn-info');
+                    }, 2000);
+
+                }, 1000);
 
                 console.log("Crédito procesado exitosamente");
             } else {
