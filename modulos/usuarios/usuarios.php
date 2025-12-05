@@ -1,7 +1,8 @@
 <?php
 function change_password($rowid, $new_password)
 {
-    if ((int)$rowid === 1) return true;
+    if ((int) $rowid === 1)
+        return true;
     global $base_de_datos;
     $statement = $base_de_datos->prepare("UPDATE usuarios SET palabra_secreta = ? WHERE rowid = ?;");
     $new_password = password_hash($new_password, PASSWORD_DEFAULT);
@@ -15,7 +16,7 @@ function comprobar_datos($nombre, $palabra_secreta)
     $sentencia = $base_de_datos->prepare("SELECT palabra_secreta, bin(administrador + 0) AS administrador FROM usuarios WHERE nombre = ?;");
     $sentencia->execute([$nombre]);
     $fila = $sentencia->fetch();
-    if(!$fila){
+    if (!$fila) {
         return false;
     }
     $palabra_secreta_encriptada = $fila["palabra_secreta"];
@@ -50,7 +51,8 @@ function consultar_nombres_usuarios()
 
 function eliminar_usuario($rowid)
 {
-    if ((int)$rowid === 1) return false;
+    if ((int) $rowid === 1)
+        return false;
     global $base_de_datos;
     $sentencia = $base_de_datos->prepare("DELETE FROM usuarios WHERE rowid = ?;");
     return $sentencia->execute([$rowid]);
@@ -66,7 +68,8 @@ function consultar_todos_los_usuarios()
 
 function insertar_usuario($nombre, $palabra_secreta, $administrador = false)
 {
-    if (usuario_existe($nombre)) return "El usuario ya existe";
+    if (usuario_existe($nombre))
+        return "El usuario ya existe";
     $nombre = strtolower($nombre);
     global $base_de_datos;
     $palabra_secreta_encriptada = password_hash($palabra_secreta, PASSWORD_DEFAULT);

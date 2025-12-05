@@ -74,8 +74,8 @@
                         <label for="palabra_secreta_confirm">Confirmar contraseña</label>
                         <input type="password" id="palabra_secreta_confirm" placeholder="Confirmar contraseña"
                             class="form-control">
-                        <small class="text-muted">La contraseña debe tener entre 8 y 12 caracteres, entre ellos debe
-                            haber al menos un dígito, una letra mayúscula y una letra minúscula.</small>
+                        <small class="text-muted">La contraseña debe tener al menos 8 caracteres, una mayúscula, una
+                            minúscula y un número.</small>
                     </div>
                     <div class="form-group">
                         <div class="checkbox" style="display: flex; align-items: center; margin: 0;">
@@ -132,7 +132,7 @@
                             <button id="cambiar_pass" class="form-control btn btn-warning">Cambiar</button>
                         </div>
                         <div class="col-xs-6">
-                            <button data-dismiss="modal" class="form-control btn btn-default">Cancelar</button>
+                            <button data-dismiss="modal" class="form-control btn btn-danger">Cancelar</button>
                         </div>
                     </div>
                 </div>

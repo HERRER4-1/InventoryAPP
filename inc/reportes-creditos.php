@@ -52,8 +52,8 @@
                     <!-- Totales -->
                     <div class="col-md-12">
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="small-box bg-green">
+                            <div class="col-md-6 col-sm-6">
+                                <div class="small-box bg-green" style="min-height: 120px;">
                                     <div class="inner">
                                         <h3>$ <span id="mostrar_total">0.00</span></h3>
                                         <p>Total en Créditos</p>
@@ -63,8 +63,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="small-box bg-blue">
+                            <div class="col-md-6 col-sm-6">
+                                <div class="small-box bg-blue" style="min-height: 120px;">
                                     <div class="inner">
                                         <h3>$ <span id="mostrar_utilidad">0.00</span></h3>
                                         <p>Utilidad Generada</p>
@@ -76,91 +76,92 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Resumen por Familia -->
-                    <div class="col-md-6">
-                        <div class="box box-default">
-                            <div class="box-header">
-                                <h3 class="box-title">
-                                    <i class="fa fa-tags"></i> Distribución por Familia
-                                </h3>
-                                <div class="box-tools pull-right">
-                                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
-                                        <i class="fa fa-minus"></i>
-                                    </button>
-                                </div>
+                <!-- Resumen por Familia -->
+                <div class="col-md-6">
+                    <div class="box box-default">
+                        <div class="box-header">
+                            <h3 class="box-title">
+                                <i class="fa fa-tags"></i> Distribución por Familia
+                            </h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                                    <i class="fa fa-minus"></i>
+                                </button>
                             </div>
-                            <div class="box-body">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-hover table-sm">
-                                        <thead>
-                                            <tr class="bg-gray">
-                                                <th width="50%">Familia</th>
-                                                <th width="25%" class="text-center">Total</th>
-                                                <th width="25%" class="text-center">Utilidad</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="contenedor_tabla_por_familia">
-                                            <tr>
-                                                <td colspan="3" class="text-center text-muted">
-                                                    <i class="fa fa-clock-o"></i> Esperando datos...
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                        </div>
+                        <div class="box-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover table-sm">
+                                    <thead>
+                                        <tr class="bg-gray">
+                                            <th width="50%">Familia</th>
+                                            <th width="25%" class="text-center">Total</th>
+                                            <th width="25%" class="text-center">Utilidad</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="contenedor_tabla_por_familia">
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">
+                                                <i class="fa fa-clock-o"></i> Esperando datos...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Detalle Completo -->
-                    <div class="col-md-6">
-                        <div class="box box-default">
-                            <div class="box-header">
-                                <h3 class="box-title">
-                                    <i class="fa fa-list-alt"></i> Detalle de Créditos
-                                </h3>
-                                <div class="box-tools pull-right">
-                                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
-                                        <i class="fa fa-minus"></i>
-                                    </button>
-                                </div>
+                <!-- Detalle Completo -->
+                <div class="col-md-6">
+                    <div class="box box-default">
+                        <div class="box-header">
+                            <h3 class="box-title">
+                                <i class="fa fa-list-alt"></i> Detalle de Créditos
+                            </h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                                    <i class="fa fa-minus"></i>
+                                </button>
                             </div>
-                            <div class="box-body">
-                                <div id="contenedor_tabla" class="table-responsive">
-                                    <table class="table table-striped table-hover">
-                                        <thead>
-                                            <tr class="bg-gray">
-                                                <th>Cliente</th>
-                                                <th class="text-center">Productos</th>
-                                                <th class="text-center">Total</th>
-                                                <th class="text-center">Fecha</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted">
-                                                    <i class="fa fa-search"></i> Use los filtros para generar el reporte
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                        </div>
+                        <div class="box-body">
+                            <div id="contenedor_tabla" class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr class="bg-gray">
+                                            <th>Cliente</th>
+                                            <th class="text-center">Productos</th>
+                                            <th class="text-center">Total</th>
+                                            <th class="text-center">Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">
+                                                <i class="fa fa-search"></i> Use los filtros para generar el reporte
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Botón de Impresión -->
-                    <div class="col-md-12 hidden-print">
-                        <div class="text-center" style="margin: 20px 0;">
-                            <button class="btn btn-lg btn-danger" onclick="window.print()">
-                                <i class="fa fa-print"></i> Imprimir Reporte
-                            </button>
-                        </div>
+                <!-- Botón de Impresión -->
+                <div class="col-md-12 hidden-print">
+                    <div class="text-center" style="margin: 20px 0;">
+                        <button class="btn btn-lg btn-danger" onclick="window.print()">
+                            <i class="fa fa-print"></i> Imprimir Reporte
+                        </button>
                     </div>
-                </div><!-- /.row -->
-            </section><!-- /.content -->
-        </div>
+                </div>
+        </div><!-- /.row -->
+        </section><!-- /.content -->
+    </div>
     </div>
 
     <!-- SCRIPTS -->
