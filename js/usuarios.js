@@ -1,4 +1,4 @@
-var expresion_palabras_secretas = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,12}$/;
+var expresion_palabras_secretas = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 var expresion_nombre_usuario = /^[_a-z][a-z0-9_\.]{3,11}$/;
 var delay = (function () {
     var timer = 0;
@@ -80,28 +80,28 @@ function escuchar_elementos() {
         console.log('coincide_palabra_secreta ', coincide_palabra_secreta);
         if (coincide_palabra_secreta == true) {
             $(this).parent().removeClass("has-error").addClass('has-success');
+            // Si la confirmación ya está llena y coincide, actualiza su estado
+            if ($("#palabra_secreta_confirm").val() === $(this).val()) {
+                $("#palabra_secreta_confirm").parent().removeClass("has-error").addClass('has-success');
+            }
         } else {
             $(this).parent().removeClass("has-success").addClass('has-error');
         }
     });
 
     $("#palabra_secreta_confirm").keyup(function () {
-        if ($(this).val() === $("#palabra_secreta").val()) {
-            coincide_palabra_secreta = expresion_palabras_secretas.test($(this).val());
-            if (coincide_palabra_secreta == true) {
-                $(this)
-                    .parent()
-                    .removeClass("has-error")
-                    .addClass('has-success');
+        var password = $("#palabra_secreta").val();
+        var confirmPassword = $(this).val();
+
+        if (confirmPassword === password) {
+            // Solo verifica si coinciden, no valida la fortaleza aquí
+            $(this).parent().removeClass("has-error").addClass('has-success');
+            // Asegúrate de que la contraseña principal sea válida
+            if (expresion_palabras_secretas.test(password)) {
                 $("#palabra_secreta").parent().removeClass("has-error").addClass('has-success');
-            } else {
-                $("#palabra_secreta").parent().removeClass("has-success").addClass('has-error');
             }
         } else {
-            $(this)
-                .parent()
-                .removeClass("has-success")
-                .addClass('has-error');
+            $(this).parent().removeClass("has-success").addClass('has-error');
         }
     });
 

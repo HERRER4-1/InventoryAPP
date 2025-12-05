@@ -45,11 +45,11 @@
                         <div class="box box-primary"
                             style="border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid #e3e6f0;">
                             <div class="box-header with-border"
-                                style="background: linear-gradient(135deg, rgba(82, 100, 130, 1) 0%, #2471a3 100%); border-radius: 10px 10px 0 0; padding: 20px; border-bottom: 1px solid #4a5568;">
-                                <h4 class="text-center" style="color: white; margin: 0; font-weight: 600;">
+                                style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); border-radius: 10px 10px 0 0; padding: 20px; border-bottom: 1px solid #2980b9;">
+                                <h4 class="text-center" style="color: white; margin: 0; font-weight: 600; font-size: 23px;">
                                     <i class="fa fa-angle-double-up" style="margin-right: 10px;"></i>Alta de Inventarios
                                 </h4>
-                                <p class="text-center" style="color: #e3f2fd; margin: 5px 0 0 0; font-size: 12px;">
+                                <p class="text-center" style="color: #e3f2fd; margin: 5px 0 0 0; font-size: 13px;">
                                     <i class="fa fa-money" style="margin-right: 5px;"></i>Moneda:
                                     <?php echo $moneda_local . ' (' . $simbolo_actual . ')'; ?>
                                 </p>
