@@ -34,7 +34,14 @@ function obtenerSimboloMoneda($moneda)
 function consultar_todas_las_ventas_por_familia($fecha_inicio, $fecha_fin)
 {
     global $base_de_datos;
-    $sql = 'SELECT
+        // Normalizar fechas recibidas desde inputs tipo datetime-local (YYYY-MM-DDTHH:MM)
+        $fecha_inicio = str_replace('T', ' ', $fecha_inicio);
+        $fecha_fin = str_replace('T', ' ', $fecha_fin);
+        // Añadir segundos si faltan (p. ej. "YYYY-MM-DD HH:MM")
+        if (strlen($fecha_inicio) === 16) $fecha_inicio .= ":00";
+        if (strlen($fecha_fin) === 16) $fecha_fin .= ":00";
+
+        $sql = 'SELECT
   familia,
   sum(total)    AS `total`,
   sum(utilidad) AS `utilidad`
@@ -49,17 +56,23 @@ GROUP BY familia;';
 function consultar_todas_las_ventas($fecha_inicio, $fecha_fin, $familia)
 {
     global $base_de_datos;
+    // Normalizar fechas recibidas desde inputs tipo datetime-local (YYYY-MM-DDTHH:MM)
+    $fecha_inicio = str_replace('T', ' ', $fecha_inicio);
+    $fecha_fin = str_replace('T', ' ', $fecha_fin);
+    // Añadir segundos si faltan (p. ej. "YYYY-MM-DD HH:MM")
+    if (strlen($fecha_inicio) === 16) $fecha_inicio .= ":00";
+    if (strlen($fecha_fin) === 16) $fecha_fin .= ":00";
     if ($_SESSION["administrador"] === 1) {
         if ($familia === "*") {
-            $sql = "SELECT * FROM ventas WHERE fecha > ? AND fecha < ? ORDER BY numero_venta DESC;";
+            $sql = "SELECT * FROM ventas WHERE fecha >= ? AND fecha <= ? ORDER BY numero_venta DESC;";
         } else {
-            $sql = "SELECT * FROM ventas WHERE fecha > ? AND fecha < ? AND familia = ? ORDER BY numero_venta DESC;";
+            $sql = "SELECT * FROM ventas WHERE fecha >= ? AND fecha <= ? AND familia = ? ORDER BY numero_venta DESC;";
         }
     } else {
         if ($familia === "*") {
-            $sql = "SELECT * FROM ventas WHERE fecha > ? AND fecha < ? AND usuario = ? ORDER BY numero_venta DESC;";
+            $sql = "SELECT * FROM ventas WHERE fecha >= ? AND fecha <= ? AND usuario = ? ORDER BY numero_venta DESC;";
         } else {
-            $sql = "SELECT * FROM ventas WHERE fecha > ? AND fecha < ? AND familia = ? AND usuario = ? ORDER BY numero_venta DESC;";
+            $sql = "SELECT * FROM ventas WHERE fecha >= ? AND fecha <= ? AND familia = ? AND usuario = ? ORDER BY numero_venta DESC;";
         }
     }
     $sentencia = $base_de_datos->prepare($sql);

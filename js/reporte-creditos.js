@@ -2,267 +2,142 @@ var un_dia_en_milisegundos = (24 * 60 * 60 * 1000),
     ayudante_total = 0,
     ayudante_utilidad = 0.0;
 
-function Producto(numero, nombre) {
-    this.numero = numero;
-    this.nombre = nombre;
-}
-
-function Venta(numero_credito, fecha, nombre_producto, numero_productos, totalR, metodo_pago, usuario, familia, utilidad) {
-    this.numero_credito = numero_credito;
-    this.fecha = fecha;
-    this.lista_productos = [];
-    this.numero_productos = parseFloat(numero_productos);
-    this.totalR = totalR;
-    this.lista_productos.push(new Producto(numero_productos, nombre_producto));
-    this.metodo_pago = metodo_pago;
-    this.usuario = usuario;
-    this.familia = familia;
-    this.utilidad = utilidad;
-}
-
-Venta.prototype.agrega_producto_lista = function (numero_productos, nombre_producto) {
-    this.numero_productos += parseFloat(numero_productos);
-    this.lista_productos.push(new Producto(numero_productos, nombre_producto));
-};
-
-Venta.prototype.productos_como_html = function () {
-    var foo = "";
-    for (var i = this.lista_productos.length - 1; i >= 0; i--) {
-        foo +=
-            this.lista_productos[i].nombre.toString()
-            + ": <strong>"
-            + this.lista_productos[i].numero.toString()
-            + "</strong>"
-            + "<br>";
-    }
-    return foo;
-};
-
 $(document).ready(function () {
+    console.log("Documento listo - Iniciando reporte de créditos");
     escuchar_elementos();
     poner_fechas();
     consulta_familias(function () {
+        console.log("Familias cargadas, consultando ventas...");
         consulta_ventas_fecha($("#fecha_inicio").val(), $("#fecha_fin").val(), $("#familia").val());
     });
     $("li#elem_reportes").addClass("active");
 });
 
 function consulta_familias(callback) {
+    console.log("Consultando familias...");
     $.get("./modulos/familias/consultar_familias.php", function (familias) {
+        console.log("Familias recibidas:", familias);
         try {
             var f = JSON.parse(familias);
-            llena_select_familias(f);
+            console.log("Familias parseadas:", f);
+
+            // Llenar select
+            $("#familia").empty().append('<option value="">Todas las familias</option>');
+            if (Array.isArray(f)) {
+                f.forEach(function (familia) {
+                    $("#familia").append(
+                        $("<option>", {
+                            val: familia.familia,
+                            text: familia.familia
+                        })
+                    );
+                });
+            }
+
             if (typeof callback === 'function') {
                 callback();
             }
         } catch (error) {
             console.error("Error al procesar familias:", error);
-            mostrarError("Error al cargar las familias. Recargue la página.");
-            // Llenar con opción por defecto
-            $("#familia").empty().append(
-                $("<option>", {
-                    val: "*",
-                    text: "--Todas--"
-                })
-            );
+            $("#familia").html('<option value="">Error cargando familias</option>');
         }
     }).fail(function (jqXHR, textStatus, errorThrown) {
         console.error("Error AJAX en consulta_familias:", textStatus, errorThrown);
-        mostrarError("Error de conexión al cargar familias.");
-        $("#familia").empty().append(
-            $("<option>", {
-                val: "*",
-                text: "--Error de conexión--"
-            })
-        );
     });
 }
 
-function fecha_justo_ahora() {
-    var d = new Date($.now());
-    var año = d.getFullYear();
-    var mes_temporal = d.getMonth() + 1;
-    var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
-    var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
-    return año + "-" + mes + "-" + dia + "T" + hora + ":" + minutos;
-}
-
-function fecha_justamente_mañana() {
-    var d = new Date($.now() + un_dia_en_milisegundos);
-    var año = d.getFullYear();
-    var mes_temporal = d.getMonth() + 1;
-    var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
-    var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
-    return año + "-" + mes + "-" + dia + "T" + hora + ":" + minutos;
-}
-
 function fecha_de_hoy() {
-    var d = new Date($.now());
+    var d = new Date();
     var año = d.getFullYear();
-    var mes_temporal = d.getMonth() + 1;
-    var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
-    var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
+    var mes = (d.getMonth() + 1).toString().padStart(2, '0');
+    var dia = d.getDate().toString().padStart(2, '0');
     return año + "-" + mes + "-" + dia + "T00:00";
 }
 
 function fecha_de_mañana() {
-    var d = new Date($.now());
+    var d = new Date();
     var año = d.getFullYear();
-    var mes_temporal = d.getMonth() + 1;
-    var mes = (mes_temporal < 10) ? "0" + mes_temporal : mes_temporal;
-    var dia = (d.getDate() < 10) ? "0" + d.getDate() : d.getDate();
-    var hora = (d.getHours() < 10) ? "0" + d.getHours() : d.getHours();
-    var minutos = (d.getMinutes() < 10) ? "0" + d.getMinutes() : d.getMinutes();
+    var mes = (d.getMonth() + 1).toString().padStart(2, '0');
+    var dia = d.getDate().toString().padStart(2, '0');
     return año + "-" + mes + "-" + dia + "T23:59";
 }
 
 function poner_fechas() {
-    $("#fecha_inicio").val(fecha_de_hoy());
-    $("#fecha_fin").val(fecha_de_mañana());
+    // Por defecto mostrar los últimos 7 días (incluye el día de hoy)
+    var d = new Date();
+    var end = fecha_de_mañana(); // hoy a las 23:59
+    var inicioDate = new Date(d.getTime() - (6 * 24 * 60 * 60 * 1000)); // 6 días atrás + hoy = 7 días
+    var año = inicioDate.getFullYear();
+    var mes = (inicioDate.getMonth() + 1).toString().padStart(2, '0');
+    var dia = inicioDate.getDate().toString().padStart(2, '0');
+    var inicio = año + "-" + mes + "-" + dia + "T00:00";
+    $("#fecha_inicio").val(inicio);
+    $("#fecha_fin").val(end);
+    console.log("Fechas establecidas:", $("#fecha_inicio").val(), "a", $("#fecha_fin").val());
 }
 
 function escuchar_elementos() {
+    console.log("Configurando listeners...");
+
     $("#fecha_inicio, #fecha_fin, #familia").on("change", function () {
+        console.log("Filtro cambiado, consultando...");
         consulta_ventas_fecha($("#fecha_inicio").val(), $("#fecha_fin").val(), $("#familia").val());
     });
 
     $("#generar_reporte").click(function () {
-        $("#quitar").removeClass("content-wrapper");
-        window.print();
+        console.log("Botón actualizar clickeado");
+        consulta_ventas_fecha($("#fecha_inicio").val(), $("#fecha_fin").val(), $("#familia").val());
     });
 }
 
-function llena_select_familias(familias) {
-    try {
-        var $contenedorFamilia = $("#familia");
-        $contenedorFamilia
-            .empty()
-            .append(
-                $("<option>", {
-                    val: "*",
-                    text: "--Todas--"
-                })
-            );
-        
-        if (Array.isArray(familias)) {
-            familias.forEach(function (familia) {
-                $contenedorFamilia.append(
-                    $("<option>", {
-                        val: familia.familia,
-                        text: familia.familia
-                    })
-                );
-            });
-        } else {
-            console.warn("Familias no es un array:", familias);
-        }
-    } catch (error) {
-        console.error("Error en llena_select_familias:", error);
-        mostrarError("Error al mostrar las familias.");
-    }
-}
-
 function consulta_ventas_fecha(fecha_inicio, fecha_fin, familia) {
-    // Mostrar indicador de carga
-    mostrarCarga();
-    
+    console.log("Consultando créditos...");
+    console.log("Parámetros:", { fecha_inicio, fecha_fin, familia });
+
+    // Mostrar carga
+    $("#contenedor_tabla").html(
+        '<div class="text-center" style="padding: 20px;">' +
+        '<i class="fa fa-spinner fa-spin fa-2x text-muted"></i>' +
+        '<p>Cargando datos...</p>' +
+        '</div>'
+    );
+
+    $("#contenedor_tabla_por_familia").html(
+        '<tr><td colspan="3" class="text-center text-muted">' +
+        '<i class="fa fa-spinner fa-spin"></i> Cargando...' +
+        '</td></tr>'
+    );
+
     $.post('./modulos/creditos/consultar_todos_los_creditos_rep.php', {
         fecha_inicio: fecha_inicio,
         fecha_fin: fecha_fin,
         familia: familia
     }, function (respuesta) {
+        console.log("Respuesta recibida:", respuesta);
+
         try {
             var datos = JSON.parse(respuesta);
-            if (datos !== false && datos !== null) {
+            console.log("Datos parseados:", datos);
+
+            if (datos !== false && datos !== null && Array.isArray(datos) && datos.length > 0) {
+                console.log("Datos válidos encontrados:", datos.length, "registros");
                 consulta_ventas_por_familia(fecha_inicio, fecha_fin);
                 dibuja_tabla_ventas(datos);
             } else {
-                // No hay datos, mostrar mensaje
-                limpiarResultados();
-                mostrarMensajeInfo("No se encontraron créditos en el rango de fechas seleccionado.");
+                console.log("No hay datos o datos inválidos");
+                mostrarMensaje("No se encontraron créditos en el rango de fechas seleccionado", "danger");
+                limpiarTablas();
             }
         } catch (error) {
-            console.error("Error al procesar respuesta de créditos:", error, respuesta);
-            mostrarError("Error en el formato de datos recibido.");
-            limpiarResultados();
+            console.error("Error al procesar respuesta:", error);
+            mostrarMensaje("Error en el formato de datos recibido", "danger");
+            limpiarTablas();
         }
     }).fail(function (jqXHR, textStatus, errorThrown) {
-        console.error("Error AJAX en consulta_ventas_fecha:", textStatus, errorThrown);
-        mostrarError("Error de conexión al consultar créditos.");
-        limpiarResultados();
+        console.error("Error AJAX:", textStatus, errorThrown);
+        mostrarMensaje("Error de conexión al consultar créditos", "danger");
+        limpiarTablas();
     });
-}
-
-function dibuja_tabla_ventas_por_familia(ventas) {
-    try {
-        var $contenedorReportePorFamilia = $("#contenedor_tabla_por_familia"),
-            total_por_familia = 0.0,
-            utilidad_por_familia = 0.0;
-        
-        $contenedorReportePorFamilia.empty();
-        
-        if (!Array.isArray(ventas) || ventas.length === 0) {
-            $contenedorReportePorFamilia.append(
-                '<tr>' +
-                '<td colspan="3" class="text-center text-muted">' +
-                '<i class="fa fa-info-circle"></i> No hay datos por familia' +
-                '</td>' +
-                '</tr>'
-            );
-            return;
-        }
-        
-        ventas.forEach(function (a) {
-            try {
-                total_por_familia += parseFloat(a.total) || 0;
-                utilidad_por_familia += parseFloat(a.utilidad) || 0;
-                $contenedorReportePorFamilia
-                    .append(
-                        '<tr>' +
-                        '<td>' +
-                        (a.familia === "" ? "--Sin familia--" : a.familia) +
-                        '</td>' +
-                        '<td>$ ' +
-                        (parseFloat(a.total) || 0).toFixed(2) +
-                        '</td>' +
-                        '<td>' +
-                        '<strong>$ ' +
-                        (parseFloat(a.utilidad) || 0).toFixed(2) +
-                        '</strong>' +
-                        '</td>' +
-                        '</tr>'
-                    );
-            } catch (error) {
-                console.error("Error procesando familia:", a, error);
-            }
-        });
-        
-        $contenedorReportePorFamilia
-            .append(
-                '<tr class="success">' +
-                '<td>' +
-                'Totales' +
-                '</td>' +
-                '<td>$ ' +
-                total_por_familia.toFixed(2) +
-                '</td>' +
-                '<td>' +
-                '<strong>$ ' +
-                utilidad_por_familia.toFixed(2) +
-                '</strong>' +
-                '</td>' +
-                '</tr>'
-            );
-    } catch (error) {
-        console.error("Error en dibuja_tabla_ventas_por_familia:", error);
-        mostrarError("Error al mostrar distribución por familia.");
-    }
 }
 
 function consulta_ventas_por_familia(fecha_inicio, fecha_fin) {
@@ -272,235 +147,176 @@ function consulta_ventas_por_familia(fecha_inicio, fecha_fin) {
     }, function (respuesta) {
         try {
             var datos = JSON.parse(respuesta);
-            if (datos !== false && datos !== null) {
+            if (datos !== false && datos !== null && Array.isArray(datos) && datos.length > 0) {
                 dibuja_tabla_ventas_por_familia(datos);
             } else {
-                // Mostrar mensaje de no hay datos
-                $("#contenedor_tabla_por_familia").empty().append(
-                    '<tr>' +
-                    '<td colspan="3" class="text-center text-muted">' +
-                    '<i class="fa fa-info-circle"></i> No hay distribución por familia' +
-                    '</td>' +
-                    '</tr>'
+                $("#contenedor_tabla_por_familia").html(
+                    '<tr><td colspan="3" class="text-center text-muted">' +
+                    'No hay distribución por familia' +
+                    '</td></tr>'
                 );
             }
         } catch (error) {
-            console.error("Error al procesar respuesta por familia:", error, respuesta);
-            mostrarError("Error en datos de distribución por familia.");
+            console.error("Error en distribución por familia:", error);
         }
-    }).fail(function (jqXHR, textStatus, errorThrown) {
-        console.error("Error AJAX en consulta_ventas_por_familia:", textStatus, errorThrown);
-        mostrarError("Error de conexión al consultar distribución por familia.");
     });
 }
 
-function dame_posicion_venta(ventas, numero_credito) {
+function dibuja_tabla_ventas_por_familia(ventas) {
     try {
-        for (var i = ventas.length - 1; i >= 0; i--) {
-            if (ventas[i].numero_credito === numero_credito) return i;
-        }
-        return -1;
+        var $contenedor = $("#contenedor_tabla_por_familia");
+        var html = '';
+        var totalFamilia = 0;
+        var totalUtilidad = 0;
+
+        ventas.forEach(function (item) {
+            var total = parseFloat(item.total) || 0;
+            var utilidad = parseFloat(item.utilidad) || 0;
+            totalFamilia += total;
+            totalUtilidad += utilidad;
+
+            html += '<tr>' +
+                '<td>' + (item.familia || '--Sin familia--') + '</td>' +
+                '<td class="text-center">$ ' + total.toFixed(2) + '</td>' +
+                '<td class="text-center">$ ' + utilidad.toFixed(2) + '</td>' +
+                '</tr>';
+        });
+
+        // Agregar totales
+        html += '<tr class="success">' +
+            '<td><strong>Totales</strong></td>' +
+            '<td class="text-center"><strong>$ ' + totalFamilia.toFixed(2) + '</strong></td>' +
+            '<td class="text-center"><strong>$ ' + totalUtilidad.toFixed(2) + '</strong></td>' +
+            '</tr>';
+
+        $contenedor.html(html);
     } catch (error) {
-        console.error("Error en dame_posicion_venta:", error);
-        return -1;
+        console.error("Error dibujando tabla por familia:", error);
     }
 }
 
 function dibuja_tabla_ventas(ventas) {
     try {
-        // Inicializar siempre
+        console.log("Dibujando tabla con", ventas.length, "ventas");
+
+        // Calcular totales
         ayudante_total = 0;
         ayudante_utilidad = 0;
 
-        // Mostrar 0.00 inmediatamente
-        $("#mostrar_total").text("0.00");
-        $("#mostrar_utilidad").text("0.00");
+        // Agrupar por número_credito
+        var creditosAgrupados = {};
 
-        // Limpiar la tabla existente
-        $("#contenedor_tabla").empty();
+        ventas.forEach(function (venta) {
+            var numeroCredito = venta.numero_credito;
+            var total = parseFloat(venta.totalR) || 0;
+            var utilidad = parseFloat(venta.utilidad) || 0;
+            var productos = parseFloat(venta.numero_productos) || 0;
 
-        if (!Array.isArray(ventas) || ventas.length <= 0) {
-            // Mostrar mensaje de no hay datos
-            $("#contenedor_tabla").html(
-                '<div class="alert alert-warning text-center">' +
-                '<i class="fa fa-info-circle"></i> No hay créditos en el rango de fechas seleccionado' +
-                '</div>'
-            );
-            return;
-        }
-
-        // Agrupar ventas por número de crédito
-        var ayudante_numero_credito = undefined;
-        var creditos_totales = [];
-        var subtotal = 0,
-            subtotal_utilidad = 0;
-
-        for (var i = ventas.length - 1; i >= 0; i--) {
-            try {
-                subtotal = parseFloat(ventas[i].totalR) || 0;
-                subtotal_utilidad = parseFloat(ventas[i].utilidad) || 0;
-
-                if (ayudante_numero_credito === ventas[i].numero_credito) {
-                    var posicion = dame_posicion_venta(creditos_totales, ventas[i].numero_credito);
-                    if (posicion !== -1) {
-                        creditos_totales[posicion].agrega_producto_lista(ventas[i].numero_productos, ventas[i].nombre_producto);
-                        creditos_totales[posicion].totalR = parseFloat(creditos_totales[posicion].totalR) + subtotal;
-                        creditos_totales[posicion].utilidad = parseFloat(creditos_totales[posicion].utilidad) + subtotal_utilidad;
-                    }
-                } else {
-                    creditos_totales.push(
-                        new Venta(
-                            ventas[i].numero_credito,
-                            ventas[i].fecha,
-                            ventas[i].nombre_producto,
-                            parseFloat(ventas[i].numero_productos) || 0,
-                            subtotal,
-                            ventas[i].metodo_pago || "No especificado",
-                            ventas[i].usuario || "Desconocido",
-                            ventas[i].familia || "",
-                            subtotal_utilidad
-                        )
-                    );
-                    ayudante_numero_credito = ventas[i].numero_credito;
-                }
-            } catch (error) {
-                console.error("Error procesando venta:", ventas[i], error);
+            if (!creditosAgrupados[numeroCredito]) {
+                creditosAgrupados[numeroCredito] = {
+                    cliente: venta.nombre_cliente || "Sin nombre",
+                    total: total,
+                    utilidad: utilidad,
+                    productos: productos,
+                    fecha: venta.fecha || "Sin fecha",
+                    cantidadItems: 1
+                };
+            } else {
+                creditosAgrupados[numeroCredito].total += total;
+                creditosAgrupados[numeroCredito].utilidad += utilidad;
+                creditosAgrupados[numeroCredito].productos += productos;
+                creditosAgrupados[numeroCredito].cantidadItems++;
             }
-        }
 
-        // Crear tabla
-        var tablaHTML = '<table class="table table-striped table-hover">' +
-                        '<thead>' +
-                        '<tr class="bg-gray">' +
-                        '<th>Cliente</th>' +
-                        '<th class="text-center">Productos</th>' +
-                        '<th class="text-center">Total</th>' +
-                        '<th class="text-center">Fecha</th>' +
-                        '</tr>' +
-                        '</thead>' +
-                        '<tbody>';
-        
-        // Dibujar las filas en la tabla
-        for (var i = creditos_totales.length - 1; i >= 0; i--) {
-            try {
-                ayudante_total += parseFloat(creditos_totales[i].totalR) || 0;
-                ayudante_utilidad += parseFloat(creditos_totales[i].utilidad) || 0;
+            ayudante_total += total;
+            ayudante_utilidad += utilidad;
+        });
 
-                var clienteNombre = creditos_totales[i].usuario || "Cliente " + creditos_totales[i].numero_credito;
+        console.log("Créditos agrupados:", creditosAgrupados);
+        console.log("Total créditos:", ayudante_total);
+        console.log("Total utilidad:", ayudante_utilidad);
 
-                tablaHTML += '<tr>' +
-                            '<td>' + clienteNombre + '</td>' +
-                            '<td class="text-center">' + (creditos_totales[i].numero_productos || 0) + ' productos</td>' +
-                            '<td class="text-center">$ ' + (parseFloat(creditos_totales[i].totalR) || 0).toFixed(2) + '</td>' +
-                            '<td class="text-center">' + (creditos_totales[i].fecha || "Sin fecha") + '</td>' +
-                            '</tr>';
-            } catch (error) {
-                console.error("Error dibujando crédito:", creditos_totales[i], error);
-            }
-        }
-        
-        tablaHTML += '</tbody></table>';
-        $("#contenedor_tabla").html(tablaHTML);
-
-        // Actualizar los totales
+        // Actualizar los totales en las tarjetas
         $("#mostrar_total").text(ayudante_total.toFixed(2));
         $("#mostrar_utilidad").text(ayudante_utilidad.toFixed(2));
 
-        // Mostrar botón de impresión
-        $("#generar_reporte").show();
+        // Dibujar tabla
+        var html = '<table class="table table-striped table-hover">' +
+            '<thead>' +
+            '<tr class="bg-gray">' +
+            '<th>Cliente</th>' +
+            '<th class="text-center">Productos</th>' +
+            '<th class="text-center">Total</th>' +
+            '<th class="text-center">Fecha</th>' +
+            '</tr>' +
+            '</thead>' +
+            '<tbody>';
+
+        // Ordenar por fecha (más reciente primero)
+        var creditosArray = Object.values(creditosAgrupados);
+        creditosArray.sort(function (a, b) {
+            return new Date(b.fecha) - new Date(a.fecha);
+        });
+
+        creditosArray.forEach(function (credito) {
+            html += '<tr>' +
+                '<td>' + credito.cliente + '</td>' +
+                '<td class="text-center">' + credito.productos + ' productos</td>' +
+                '<td class="text-center">$ ' + credito.total.toFixed(2) + '</td>' +
+                '<td class="text-center">' + credito.fecha + '</td>' +
+                '</tr>';
+        });
+
+        html += '</tbody></table>';
+        $("#contenedor_tabla").html(html);
+
+        console.log("Tabla dibujada exitosamente");
 
     } catch (error) {
         console.error("Error crítico en dibuja_tabla_ventas:", error);
-        mostrarError("Error crítico al mostrar los créditos.");
         $("#contenedor_tabla").html(
             '<div class="alert alert-danger text-center">' +
-            '<i class="fa fa-exclamation-triangle"></i> Error al cargar los datos. Intente nuevamente.' +
+            '<i class="fa fa-exclamation-triangle"></i> Error al cargar los datos' +
             '</div>'
         );
     }
 }
 
-// Funciones auxiliares para manejo de errores y mensajes
-function mostrarError(mensaje) {
-    // Crear o usar un contenedor para errores
-    var $errorContainer = $("#error-container");
-    if ($errorContainer.length === 0) {
-        $errorContainer = $('<div id="error-container" class="col-md-12"></div>');
-        $(".content").prepend($errorContainer);
-    }
-    
-    $errorContainer.html(
-        '<div class="alert alert-danger alert-dismissible">' +
-        '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>' +
-        '<h4><i class="icon fa fa-ban"></i> Error</h4>' +
-        mensaje +
-        '</div>'
-    );
-    
-    // Auto-ocultar después de 10 segundos
-    setTimeout(function() {
-        $errorContainer.find('.alert').fadeOut('slow');
-    }, 10000);
-}
-
-function mostrarMensajeInfo(mensaje) {
-    var $infoContainer = $("#info-container");
-    if ($infoContainer.length === 0) {
-        $infoContainer = $('<div id="info-container" class="col-md-12"></div>');
-        $(".content").prepend($infoContainer);
-    }
-    
-    $infoContainer.html(
-        '<div class="alert alert-info alert-dismissible">' +
-        '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>' +
-        '<h4><i class="icon fa fa-info"></i> Información</h4>' +
-        mensaje +
-        '</div>'
-    );
-    
-    // Auto-ocultar después de 5 segundos
-    setTimeout(function() {
-        $infoContainer.find('.alert').fadeOut('slow');
-    }, 5000);
-}
-
-function mostrarCarga() {
-    // Opcional: Mostrar un indicador de carga
-    $("#contenedor_tabla").html(
-        '<div class="text-center" style="padding: 40px;">' +
-        '<i class="fa fa-spinner fa-spin fa-3x fa-fw text-muted"></i>' +
-        '<p class="text-muted">Cargando datos...</p>' +
-        '</div>'
-    );
-    
-    $("#contenedor_tabla_por_familia").html(
-        '<tr>' +
-        '<td colspan="3" class="text-center text-muted">' +
-        '<i class="fa fa-spinner fa-spin"></i> Cargando...' +
-        '</td>' +
-        '</tr>'
-    );
-    
-    $("#mostrar_total").text("0.00");
-    $("#mostrar_utilidad").text("0.00");
-}
-
-function limpiarResultados() {
+function limpiarTablas() {
     $("#contenedor_tabla").html(
         '<div class="alert alert-warning text-center">' +
-        '<i class="fa fa-exclamation-circle"></i> No se pudieron cargar los datos' +
+        '<i class="fa fa-info-circle"></i> No hay datos para mostrar' +
         '</div>'
     );
-    
-    $("#contenedor_tabla_por_familia").empty().append(
-        '<tr>' +
-        '<td colspan="3" class="text-center text-muted">' +
-        '<i class="fa fa-exclamation-circle"></i> Datos no disponibles' +
-        '</td>' +
-        '</tr>'
+
+    $("#contenedor_tabla_por_familia").html(
+        '<tr><td colspan="3" class="text-center text-muted">' +
+        'No hay datos disponibles' +
+        '</td></tr>'
     );
-    
+
     $("#mostrar_total").text("0.00");
     $("#mostrar_utilidad").text("0.00");
-    $("#generar_reporte").hide();
+}
+
+function mostrarMensaje(mensaje, tipo) {
+    // tipo puede ser: success, info, warning, danger
+    var alertClass = "alert-" + (tipo || "info");
+
+    // Remover mensajes anteriores
+    $(".alert-mensaje").remove();
+
+    // Crear nuevo mensaje
+    var mensajeHTML = '<div class="alert alert-mensaje ' + alertClass + ' alert-dismissible" style="margin: 10px;">' +
+        '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+        '<i class="fa fa-info-circle"></i> ' + mensaje +
+        '</div>';
+
+    // Insertar después del primer box
+    $(".box").first().after(mensajeHTML);
+
+    // Auto-ocultar después de 5 segundos
+    setTimeout(function () {
+        $(".alert-mensaje").fadeOut('slow');
+    }, 5000);
 }
