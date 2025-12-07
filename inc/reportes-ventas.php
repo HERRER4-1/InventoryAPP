@@ -55,7 +55,7 @@
                             <div class="col-md-4">
                                 <div class="small-box bg-green">
                                     <div class="inner">
-                                        <h3><span id="mostrar_total">0.00</span></h3>
+                                        <h3>$ <span id="mostrar_total">0.00</span></h3>
                                         <p>Total en Ventas</p>
                                     </div>
                                     <div class="icon">
@@ -66,7 +66,7 @@
                             <div class="col-md-4">
                                 <div class="small-box bg-blue">
                                     <div class="inner">
-                                        <h3><span id="mostrar_utilidad">0.00</span></h3>
+                                        <h3>$ <span id="mostrar_utilidad">0.00</span></h3>
                                         <p>Utilidad Generada</p>
                                     </div>
                                     <div class="icon">
@@ -77,7 +77,7 @@
                             <div class="col-md-4">
                                 <div class="small-box bg-purple">
                                     <div class="inner">
-                                        <h3><span id="mostrar_productos">0</span></h3>
+                                        <h3> <span id="mostrar_productos">0</span></h3>
                                         <p>Total Productos Vendidos</p>
                                     </div>
                                     <div class="icon">

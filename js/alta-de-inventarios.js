@@ -14,7 +14,7 @@ function Producto(rowid, codigo, nombre, cantidad, precio_compra, precio_venta, 
 
 Producto.prototype = {
     setCantidad: function (cantidad) {
-        this.cantidad = parseFloat(cantidad);
+        this.cantidad = parseInt(cantidad) || 0;
     },
     setPrecioCompra: function (precio) {
         this.precio_compra = parseFloat(precio);

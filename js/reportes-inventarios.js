@@ -103,17 +103,17 @@ function dibuja_tabla(productos) {
     var total_productos = productos.length,
         total_dinero = 0;
     for (var i = total_productos - 1; i >= 0; i--) {
-        total_dinero += parseFloat(productos[i].precio_venta);
+        total_dinero += parseFloat(productos[i].precio_venta) || 0;
         $("#contenedor_tabla tbody")
             .append(
                 $("<tr>")
                     .append(
                         $("<td>").html(productos[i].codigo),
                         $("<td>").html(productos[i].nombre),
-                        $("<td>").html("$ " + productos[i].precio_compra),
-                        $("<td>").html("$ " + productos[i].precio_venta),
-                        $("<td>").html("$ " + productos[i].utilidad),
-                        $("<td>").html(productos[i].existencia),
+                        $("<td>").html("$ " + (parseFloat(productos[i].precio_compra) || 0).toFixed(2)),
+                        $("<td>").html("$ " + (parseFloat(productos[i].precio_venta) || 0).toFixed(2)),
+                        $("<td>").html("$ " + (parseFloat(productos[i].utilidad) || 0).toFixed(2)),
+                        $("<td>").html(parseInt(productos[i].existencia) || 0),
                         $("<td>").html(productos[i].familia)
                     )
             );

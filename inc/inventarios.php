@@ -89,8 +89,9 @@
                                                 <th class="text-center">P.Compra (<?php echo $simbolo_actual; ?>)</th>
                                                 <th class="text-center">P.Venta (<?php echo $simbolo_actual; ?>)</th>
                                                 <th class="text-center">Utilidad (<?php echo $simbolo_actual; ?>)</th>
-                                                <th class="text-center">Stock</th>
-                                                <th class="text-center">Min</th>
+                                                <th class="text-center">Existencia</th>
+                                                <th class="text-center">Stock Mín.</th>
+                                                <th class="text-center">Unidad</th>
                                                 <th class="text-center">Rubro</th>
                                                 <th class="text-center" style="width: 12em;">Opciones</th>
                                             </tr>
@@ -153,7 +154,10 @@
                                     <div class="form-group">
                                         <label for="modal_nombre_producto">Nombre del producto</label>
                                         <input data-requerido="true" class="form-control" type="text"
-                                            id="modal_nombre_producto" placeholder="Nombre del producto">
+                                            id="modal_nombre_producto"
+                                            placeholder="Ej: Coca-Cola 2L, Tomate, Arroz (a granel)">
+                                        <small class="text-muted">Para productos empaquetados: incluya el tamaño (ej:
+                                            Coca-Cola 2L). Para productos a granel: solo el nombre (ej: Arroz).</small>
                                     </div>
                                     <div class="form-group">
                                         <label for="modal_precio_compra">Precio de compra
@@ -196,14 +200,38 @@
                                             id="modal_inventario" placeholder="Inventario inicial">
                                     </div>
                                     <div class="form-group">
+                                        <label for="modal_unidad">Unidad de medida</label>
+                                        <select class="form-control" id="modal_unidad">
+                                            <option value="unidad">Unidad (piezas)</option>
+                                            <option value="kg">Kilogramos (kg)</option>
+                                            <option value="g">Gramos (g)</option>
+                                            <option value="lb">Libras (lb)</option>
+                                            <option value="oz">Onzas (oz)</option>
+                                            <option value="lt">Litros (lt)</option>
+                                            <option value="ml">Mililitros (ml)</option>
+                                            <option value="m">Metros (m)</option>
+                                            <option value="cm">Centímetros (cm)</option>
+                                            <option value="mm">Milímetros (mm)</option>
+                                            <option value="m2">Metros cuadrados (m²)</option>
+                                            <option value="m3">Metros cúbicos (m³)</option>
+                                            <option value="paq">Paquete</option>
+                                            <option value="caja">Caja</option>
+                                            <option value="par">Par</option>
+                                            <option value="docena">Docena</option>
+                                            <option value="cien">Ciento</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
                                         <label for="modal_stock">Cantidad en stock</label>
                                         <input data-requerido="true" class="form-control" type="number" id="modal_stock"
                                             placeholder="Cantidad mínima que puede existir">
                                     </div>
                                     <div class="form-group">
-                                        <label for="modal_familia">Rubro</label>
+                                        <label for="modal_familia">Categoría / Rubro</label>
                                         <input data-requerido="true" class="form-control" type="text" id="modal_familia"
-                                            placeholder="Proveedor">
+                                            placeholder="Ej: Bebidas, Verduras, Lácteos, Carnes">
+                                        <small class="text-muted">Agrupa productos similares para reportes y
+                                            búsquedas</small>
                                     </div>
                                     <div class="row">
                                         <div class="col-xs-12">

@@ -74,7 +74,7 @@ function dibuja_tabla_bajas_inventario(datos){
 			.append(
 				$("<td>").html( datos[i].codigo_producto ),
 				$("<td>").html( datos[i].nombre_producto ),
-				$("<td>").html( datos[i].numero_piezas ),
+				$("<td>").html( parseInt(datos[i].numero_piezas) || 0 ),
 				$("<td>").html( datos[i].razon_baja ),
 				$("<td>").html( datos[i].usuario ),
 				$("<td>").html( datos[i].fecha )

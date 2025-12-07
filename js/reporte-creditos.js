@@ -76,6 +76,33 @@ function poner_fechas() {
     console.log("Fechas establecidas:", $("#fecha_inicio").val(), "a", $("#fecha_fin").val());
 }
 
+// Convertir código de método de pago a texto legible
+function obtenerMetodoPagoTexto(codigo) {
+    if (codigo === null || codigo === undefined) return 'Desconocido';
+    var s = String(codigo).trim();
+    if (s === '') return 'Desconocido';
+    // Si es un código numérico
+    if (/^\d+$/.test(s)) {
+        var metodos = {
+            '0': 'Efectivo',
+            '1': 'Tarjeta',
+            '2': 'Transferencia',
+            '3': 'Pago Móvil',
+            '4': 'Crédito'
+        };
+        return metodos[s] || 'Desconocido';
+    }
+    // Si ya viene como texto, normalizar algunas variantes comunes
+    var lc = s.toLowerCase();
+    if (lc === 'credito' || lc === 'crédito') return 'Crédito';
+    if (lc === 'efectivo') return 'Efectivo';
+    if (lc === 'tarjeta' || lc === 'card') return 'Tarjeta';
+    if (lc === 'transferencia') return 'Transferencia';
+    if (lc.indexOf('pago') >= 0 && lc.indexOf('mov') >= 0) return 'Pago Móvil';
+    // Fallback: capitalizar la primera letra
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function escuchar_elementos() {
     console.log("Configurando listeners...");
 
@@ -210,7 +237,7 @@ function dibuja_tabla_ventas(ventas) {
             var numeroCredito = venta.numero_credito;
             var total = parseFloat(venta.totalR) || 0;
             var utilidad = parseFloat(venta.utilidad) || 0;
-            var productos = parseFloat(venta.numero_productos) || 0;
+            var productos = parseInt(venta.numero_productos) || 0;
 
             if (!creditosAgrupados[numeroCredito]) {
                 creditosAgrupados[numeroCredito] = {
