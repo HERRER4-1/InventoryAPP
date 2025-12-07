@@ -12,7 +12,7 @@ function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, me
     this.numero_venta = numero_venta;
     this.fecha = fecha;
     this.lista_productos = [];
-    this.numero_productos = parseFloat(numero_productos);
+    this.numero_productos = parseInt(numero_productos) || 0;
     this.total = total;
     this.metodo_pago = metodo_pago;
     this.usuario = usuario;
@@ -23,7 +23,7 @@ function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, me
 }
 
 Venta.prototype.agrega_producto_lista = function (numero_productos, nombre_producto) {
-    this.numero_productos += parseFloat(numero_productos);
+    this.numero_productos += parseInt(numero_productos) || 0;
     this.lista_productos.push(new Producto(numero_productos, nombre_producto));
 };
 
@@ -239,7 +239,7 @@ function dibuja_tabla_ventas(ventas) {
                     ventas[i].numero_venta,
                     ventas[i].fecha,
                     ventas[i].nombre_producto,
-                    parseFloat(ventas[i].numero_productos),
+                    parseInt(ventas[i].numero_productos) || 0,
                     parseFloat(ventas[i].total),
                     ventas[i].metodo_pago,
                     ventas[i].usuario,

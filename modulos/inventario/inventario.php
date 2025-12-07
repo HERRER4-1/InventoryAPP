@@ -45,9 +45,12 @@ function consultar_todos_los_productos_en_stock($familia)
         $sql = "SELECT codigo, nombre, existencia, stock, familia FROM inventario WHERE existencia < stock AND familia = ? ORDER BY existencia DESC";
     }
     $sentencia = $base_de_datos->prepare($sql);
-    if ($familia === "*") $sentencia->execute();
-    else $sentencia->execute(array($familia,
-    ));
+    if ($familia === "*")
+        $sentencia->execute();
+    else
+        $sentencia->execute(array(
+            $familia,
+        ));
     return $sentencia->fetchAll();
 }
 
@@ -55,7 +58,8 @@ function existe_codigo_producto($codigo_producto, $rowid = false)
 {
     global $base_de_datos;
     $cadena_consulta = "SELECT count(codigo) AS count FROM inventario WHERE rowid <> ? AND codigo = ?;";
-    if ($rowid === false) $cadena_consulta = "SELECT count(codigo) AS count FROM inventario WHERE codigo = ?;";
+    if ($rowid === false)
+        $cadena_consulta = "SELECT count(codigo) AS count FROM inventario WHERE codigo = ?;";
     $sentencia = $base_de_datos->prepare($cadena_consulta);
     if ($rowid !== false) {
         $sentencia->execute([$rowid, $codigo_producto]);
@@ -63,7 +67,7 @@ function existe_codigo_producto($codigo_producto, $rowid = false)
         $sentencia->execute([$codigo_producto]);
     }
     $fila = $sentencia->fetch();
-    return (bool)($fila["count"] >= 1);
+    return (bool) ($fila["count"] >= 1);
 }
 
 
@@ -89,14 +93,17 @@ function retirar_producto($rowid, $cantidad)
 }
 
 
-function editar_producto($codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $existencia, $stock, $familia, $rowid)
+function editar_producto($codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $existencia, $unidad, $stock, $unidad_stock, $familia, $rowid)
 {
-    if (existe_codigo_producto($codigo_producto, $rowid)) return 2;
+    if (existe_codigo_producto($codigo_producto, $rowid))
+        return 2;
     global $base_de_datos;
-    $sentencia = $base_de_datos->prepare("UPDATE inventario SET codigo = ?, nombre = ?, precio_compra = ?, precio_venta = ?, utilidad = ?, existencia = ?, stock = ?, familia = ? WHERE rowid = ?");
-    $resultado_sentencia = $sentencia->execute([$codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $existencia, $stock, $familia, $rowid]);
-    if ($resultado_sentencia) return 0;
-    else return 1;
+    $sentencia = $base_de_datos->prepare("UPDATE inventario SET codigo = ?, nombre = ?, precio_compra = ?, precio_venta = ?, utilidad = ?, existencia = ?, unidad = ?, stock = ?, unidad_stock = ?, familia = ? WHERE rowid = ?");
+    $resultado_sentencia = $sentencia->execute([$codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $existencia, $unidad, $stock, $unidad_stock, $familia, $rowid]);
+    if ($resultado_sentencia)
+        return 0;
+    else
+        return 1;
 }
 
 function consultar_producto($rowid)
@@ -163,8 +170,10 @@ function consultar_todos_los_productos_reportes($filtro = "nombre", $orden = "as
 {
     global $base_de_datos;
     $filtros_permitidos = ["codigo", "nombre", "precio_compra", "precio_venta", "utilidad", "existencia", "familia"];
-    if (!($orden === "asc" or $orden === "desc")) exit("ss");//$orden = "asc";
-    if (!in_array($filtro, $filtros_permitidos)) $filtro = "nombre";
+    if (!($orden === "asc" or $orden === "desc"))
+        exit("ss");//$orden = "asc";
+    if (!in_array($filtro, $filtros_permitidos))
+        $filtro = "nombre";
     $sentencia = $base_de_datos->prepare("select * from inventario order by $filtro $orden;");
     $sentencia->execute();
     return $sentencia->fetchAll();
@@ -193,17 +202,41 @@ function consultar_numero_total_productos_busqueda($busqueda)
 }
 
 
-function insertar_producto($codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $inventario_inicial, $stock, $familia)
+function insertar_producto($codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $inventario_inicial, $unidad, $stock, $unidad_stock, $familia)
 {
-    if (existe_codigo_producto($codigo_producto)) return 2;
+    if (existe_codigo_producto($codigo_producto))
+        return 2;
     global $base_de_datos;
     $sentencia = $base_de_datos->prepare("
-	INSERT INTO inventario 
-	(codigo, nombre, precio_compra, precio_venta, utilidad, existencia, stock, familia)
-	VALUES
-	(?,?,?,?,?,?,?,?);
-	");
-    $resultado_sentencia = $sentencia->execute([$codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $inventario_inicial, $stock, $familia]);
-    if ($resultado_sentencia === TRUE) return 0;
+    INSERT INTO inventario 
+    (codigo, nombre, precio_compra, precio_venta, utilidad, existencia, unidad, stock, unidad_stock, familia)
+    VALUES
+    (?,?,?,?,?,?,?,?,?,?);
+    ");
+    $resultado_sentencia = $sentencia->execute([$codigo_producto, $nombre_producto, $precio_compra, $precio_venta, $utilidad, $inventario_inicial, $unidad, $stock, $unidad_stock, $familia]);
+    if ($resultado_sentencia === TRUE)
+        return 0;
     return 1;
+}
+function obtenerUnidadesMedida()
+{
+    return [
+        'unidad' => 'Unidad (piezas)',
+        'kg' => 'Kilogramos (kg)',
+        'g' => 'Gramos (g)',
+        'lb' => 'Libras (lb)',
+        'oz' => 'Onzas (oz)',
+        'lt' => 'Litros (lt)',
+        'ml' => 'Mililitros (ml)',
+        'm' => 'Metros (m)',
+        'cm' => 'Centímetros (cm)',
+        'mm' => 'Milímetros (mm)',
+        'm2' => 'Metros cuadrados (m²)',
+        'm3' => 'Metros cúbicos (m³)',
+        'paq' => 'Paquete',
+        'caja' => 'Caja',
+        'par' => 'Par',
+        'docena' => 'Docena',
+        'cien' => 'Ciento'
+    ];
 }

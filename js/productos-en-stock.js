@@ -58,8 +58,8 @@ function dibujar_tabla(datos) {
                 .append(
                     $("<td>").html(datos[x].codigo),
                     $("<td>").html(datos[x].nombre),
-                    $("<td>").html(datos[x].existencia),
-                    $("<td>").html(datos[x].stock),
+                    $("<td>").html(parseInt(datos[x].existencia) || 0),
+                    $("<td>").html(parseInt(datos[x].stock) || 0),
                     $("<td>").html(datos[x].familia)
                 )
         );

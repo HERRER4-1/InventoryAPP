@@ -22,7 +22,7 @@ function Venta(delet, numero_credito, fecha, nombre_cliente, numero_cliente, nom
     this.nombre_cliente = nombre_cliente;
     this.numero_cliente = numero_cliente;
     this.lista_productos = [];
-    this.numero_productos = parseFloat(numero_productos);
+    this.numero_productos = parseInt(numero_productos) || 0;
     this.total = total;
     this.totalR = totalR;
     this.lista_productos.push(new Producto(numero_productos, nombre_producto));
@@ -32,8 +32,32 @@ function Venta(delet, numero_credito, fecha, nombre_cliente, numero_cliente, nom
         this.utilidad = utilidad;
 }
 
+// Mapear código de método de pago a texto
+function obtenerMetodoPagoTextoCredito(codigo) {
+    if (codigo === null || codigo === undefined) return 'Desconocido';
+    var s = String(codigo).trim();
+    if (s === '') return 'Desconocido';
+    if (/^\d+$/.test(s)) {
+        var metodos = {
+            '0': 'Efectivo',
+            '1': 'Tarjeta',
+            '2': 'Transferencia',
+            '3': 'Pago Móvil',
+            '4': 'Crédito'
+        };
+        return metodos[s] || 'Desconocido';
+    }
+    var lc = s.toLowerCase();
+    if (lc === 'credito' || lc === 'crédito') return 'Crédito';
+    if (lc === 'efectivo') return 'Efectivo';
+    if (lc === 'tarjeta' || lc === 'card') return 'Tarjeta';
+    if (lc === 'transferencia') return 'Transferencia';
+    if (lc.indexOf('pago') >= 0 && lc.indexOf('mov') >= 0) return 'Pago Móvil';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 Venta.prototype.agrega_producto_lista = function (numero_productos, nombre_producto) {
-    this.numero_productos += parseFloat(numero_productos);
+    this.numero_productos += parseInt(numero_productos) || 0;
     this.lista_productos.push(new Producto(numero_productos, nombre_producto));
 };
 
@@ -196,7 +220,7 @@ function dibuja_tabla_creditos(creditos) {
                             .html('<strong style="color: #e74c3c;">' + simboloMoneda + ' ' + parseFloat(creditos_totales[i].total).toFixed(2) + '</strong>'),
 
                         $("<td class='text-center'>")
-                            .html('<small>' + creditos_totales[i].metodo_pago + '</small>'),
+                            .html('<small>' + obtenerMetodoPagoTextoCredito(creditos_totales[i].metodo_pago) + '</small>'),
 
                         $("<td class='text-center'>")
                             .html('<span class="label label-primary">' + creditos_totales[i].usuario + '</span>'),

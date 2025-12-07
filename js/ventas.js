@@ -39,7 +39,7 @@ function Producto(rowid, codigo, nombre, cantidad, precio, posicion, familia, pr
     this.rowid = rowid;
     this.codigo = codigo;
     this.nombre = nombre;
-    this.cantidad = cantidad;
+    this.cantidad = parseInt(cantidad) || 0;
     this.precio_venta = parseFloat(precio);
     this.posicion = posicion;
     this.total = this.cantidad * this.precio_venta;
@@ -56,7 +56,7 @@ Producto.prototype.aumentaCantidad = function () {
 
 
 Producto.prototype.setCantidad = function (cantidad) {
-    this.cantidad = parseFloat(cantidad);
+    this.cantidad = parseInt(cantidad) || 0;
     this.refrescaTotal();
 };
 
