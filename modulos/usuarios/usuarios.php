@@ -13,7 +13,7 @@ function comprobar_datos($nombre, $palabra_secreta)
 {
     global $base_de_datos;
     $nombre = strtolower($nombre);
-    $sentencia = $base_de_datos->prepare("SELECT palabra_secreta, bin(administrador + 0) AS administrador FROM usuarios WHERE nombre = ?;");
+    $sentencia = $base_de_datos->prepare("SELECT palabra_secreta, (administrador + 0) AS administrador FROM usuarios WHERE nombre = ?;");
     $sentencia->execute([$nombre]);
     $fila = $sentencia->fetch();
     if (!$fila) {
@@ -61,7 +61,7 @@ function eliminar_usuario($rowid)
 function consultar_todos_los_usuarios()
 {
     global $base_de_datos;
-    $sentencia = $base_de_datos->prepare("SELECT rowid, nombre, bin(administrador + 0) AS administrador FROM usuarios;");
+    $sentencia = $base_de_datos->prepare("SELECT rowid, nombre, (administrador + 0) AS administrador FROM usuarios;");
     $sentencia->execute();
     return $sentencia->fetchAll();
 }
@@ -73,12 +73,17 @@ function insertar_usuario($nombre, $palabra_secreta, $administrador = false)
     $nombre = strtolower($nombre);
     global $base_de_datos;
     $palabra_secreta_encriptada = password_hash($palabra_secreta, PASSWORD_DEFAULT);
-    $sentencia = $base_de_datos->prepare("
+        $sentencia = $base_de_datos->prepare("
 		INSERT INTO usuarios
 		(nombre, palabra_secreta, administrador)
 		VALUES
 		(?,?,?)");
-    return $sentencia->execute([$nombre, $palabra_secreta_encriptada, $administrador]);
+        // Normalizar administrador a 0/1 y bindear como entero explícito
+        $administrador = intval($administrador) === 1 ? 1 : 0;
+        $sentencia->bindValue(1, $nombre, PDO::PARAM_STR);
+        $sentencia->bindValue(2, $palabra_secreta_encriptada, PDO::PARAM_STR);
+        $sentencia->bindValue(3, $administrador, PDO::PARAM_INT);
+        return $sentencia->execute();
 }
 
 function propaga_datos_sesion($nombre_de_usuario, $administrador)
