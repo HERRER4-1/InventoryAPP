@@ -195,7 +195,7 @@ CREATE TABLE
     `rowid` int (11) NOT NULL AUTO_INCREMENT,
     `nombre` tinytext NOT NULL,
     `palabra_secreta` tinytext NOT NULL,
-    `administrador` bit (1) NOT NULL,
+    `administrador` tinyint(1) NOT NULL,
     PRIMARY KEY (`rowid`)
   ) ENGINE = InnoDB AUTO_INCREMENT = 2 DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
 
@@ -206,7 +206,7 @@ CREATE TABLE
 --
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` VALUES (1,'admin','$2y$10$dWe7WYwT51DjgI2IYpS2fu9LmbO6QvnhKm0l3yHqUuzbsCikfk7Pu','');
+INSERT INTO `usuarios` VALUES (1,'admin','$2y$10$dWe7WYwT51DjgI2IYpS2fu9LmbO6QvnhKm0l3yHqUuzbsCikfk7Pu',1);
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -54,7 +54,7 @@ InventoryAPP es una aplicación web para la gestión de inventario, ventas, gast
 
 2. Importe el esquema de la base de datos:
    ```
-   mysql -u usuario -p nombre_base_datos < esquema.sql
+   mysql -u usuario -p nombre_base_datos < inventoryapp.sql
    ```
 
 3. Configure la conexión a la base de datos en el archivo `/modulos/db.php`
