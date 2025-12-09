@@ -80,13 +80,19 @@ InventoryAPP es una aplicación web para la gestión de inventario, ventas, gast
 - `/public`: Archivos públicos
 
 ## Modificaciones Realizadas
-
 Esta versión de InventoryAPP incluye las siguientes modificaciones respecto al proyecto original:
 
 - Interfaz de usuario mejorada
 - Correcciones de errores
 - Nuevas funcionalidades para el control de inventario
 - Mejoras en la generación de reportes
+- Soporte multi‑moneda con conversiones en tiempo real.
+- Unidades de medida por producto (ej. kg, unidad, litro) para mayor precisión en el inventario.
+- Validaciones y seguridad reforzada para usuarios y contraseñas.
+- Mejoras estéticas y de experiencia de usuario (validaciones y notificaciones en tiempo real).
+- Registro y manejo de errores para facilitar el diagnóstico.
+- Integración y mejoras en impresión de tickets y en la gestión de caja.
+- Nuevas opciones de reportes y exportación.
 
 ## Créditos
 
