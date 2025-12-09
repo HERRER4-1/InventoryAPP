@@ -2,9 +2,11 @@
     <div class="wrapper" style="background-color: #ecf0f5;">
 
         <?php
-        if (!isset($_SESSION)) exit("<script>window.location.href = '../';</script>");
+        if (!isset($_SESSION))
+            exit("<script>window.location.href = '../';</script>");
         ?>
-        <?php if ($_SESSION["administrador"] !== 1) exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>'); ?>
+        <?php if ($_SESSION["administrador"] !== 1)
+            exit('<h1 class="text-center">Lo sentimos, solamente el administrador puede ver esta sección<br><br><i class="fa fa-hand-paper-o fa-4x"></i></h1>'); ?>
 
         <div class="row visible-print-block">
             <h1 class="text-center">Reporte sobre gastos</h1>
@@ -19,7 +21,8 @@
                             <div class="box-header with-border hidden-print ">
                                 <div class="col-sm-12">
                                     <p class="h5 text-center">
-                                        Elige el lapso de tiempo en el que quieres que se genere el reporte. Lo que veas aquí
+                                        Elige el lapso de tiempo en el que quieres que se genere el reporte. Lo que veas
+                                        aquí
                                         es lo mismo que aparecerá en él.
                                     </p>
                                 </div>
@@ -40,7 +43,8 @@
                             <div class="box-body">
                                 <div class="row hidden-print">
                                     <div class="col-xs-12">
-                                        <button class="btn btn-info form-control" id="generar_reporte">Generar reporte <i class="fa fa-file-pdf-o"></i>
+                                        <button class="btn btn-danger form-control" id="generar_reporte">Generar reporte
+                                            <i class="fa fa-file-pdf-o"></i>
                                         </button>
                                     </div>
                                 </div>

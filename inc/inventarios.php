@@ -104,20 +104,16 @@
                             </div><!-- /.box-body -->
                             <div class="box-footer">
                                 <div class="row">
-                                    <div class="col-xs-6">
-                                        <button id="cargar_productos_antiguos" type="button"
-                                            class="btn btn-primary btn-block">
-                                            <i class="fa fa-arrow-circle-left"></i> Productos anteriores
-                                        </button>
-                                    </div>
-                                    <div class="col-xs-6">
-                                        <button id="cargar_productos_nuevos" type="button"
-                                            class="btn btn-success btn-block">
-                                            Productos nuevos <i class="fa fa-arrow-circle-right"></i>
-                                        </button>
+                                    <div class="col-xs-12">
+                                        <nav aria-label="Paginación de productos" style="text-align: center;">
+                                            <ul class="pagination pagination-sm no-margin" id="pagination_inventory">
+                                                <!-- La paginación se generará automáticamente aquí -->
+                                            </ul>
+                                            <small><i>paginación</i></small>
+                                        </nav>
                                     </div>
                                 </div>
-                            </div>
+                            </div><!-- /.box-footer -->
                         </div><!-- /.box -->
                     </div>
                     <!-- Inventario -->
@@ -594,6 +590,77 @@
                 font-size: 10px;
                 /* TOOLTIP MÁS PEQUEÑO EN MÓVILES */
                 padding: 4px 8px;
+            }
+        }
+
+        /* Estilos para paginación */
+        #pagination_inventory {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 0;
+            padding: 10px 0;
+        }
+
+        #pagination_inventory .page-item {
+            margin: 0 2px;
+        }
+
+        #pagination_inventory .page-link {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 14px;
+            color: #333;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        #pagination_inventory .page-link:hover {
+            background-color: #f5f5f5;
+            color: #23527c;
+            border-color: #ddd;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #pagination_inventory .page-item.active .page-link {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #2980b9;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(41, 128, 185, 0.3);
+        }
+
+        #pagination_inventory .page-item.disabled .page-link {
+            color: #999;
+            background-color: #f8f9fa;
+            border-color: #ddd;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Asegurar que siempre sea visible */
+        #pagination_inventory:empty {
+            display: none;
+        }
+
+        #pagination_inventory:not(:empty) {
+            display: flex;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #pagination_inventory .page-link {
+                padding: 4px 8px;
+                font-size: 12px;
+                min-width: 30px;
+            }
+
+            #pagination_inventory .page-item {
+                margin: 0 1px;
             }
         }
     </style>

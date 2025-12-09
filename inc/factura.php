@@ -1,3 +1,37 @@
+<?php
+if (!isset($_SESSION))
+    exit("<script>window.location.href = '../';</script>");
+
+// Obtener moneda local actual
+require_once 'modulos/db.php';
+function obtenerMonedaLocal()
+{
+    global $base_de_datos;
+    $query = "SELECT moneda FROM tasas_cambio WHERE es_local = 1 LIMIT 1";
+    $stmt = $base_de_datos->query($query);
+
+    if ($stmt && $stmt->rowCount() > 0) {
+        $data = $stmt->fetch();
+        return $data['moneda'];
+    }
+    return 'USD';
+}
+
+$moneda_local = obtenerMonedaLocal();
+$simbolos_moneda = [
+    'USD' => '$',
+    'VES' => 'Bs.',
+    'PEN' => 'S/',
+    'COP' => '$',
+    'MXN' => '$',
+    'ARS' => '$',
+    'BRL' => 'R$',
+    'CLP' => '$',
+    'GTQ' => 'Q',
+    'EUR' => '€'
+];
+$simbolo_actual = $simbolos_moneda[$moneda_local] ?? '$';
+?>
 <body class="<?php echo THEME ?> sidebar-collapse sidebar-open">
     <div class="wrapper" style="background-color: #f8f9fa;">
         <div class="content-wrapper" style="margin: 0;" id="quitar">
@@ -114,21 +148,21 @@
                                             <div
                                                 style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #dee2e6;">
                                                 <span style="font-weight: 500;">Total Items:</span>
-                                                <span class="total_bs" style="font-weight: 500;">Bs. 0.00</span>
+                                                <span class="total_local" style="font-weight: 500;"><?php echo $simbolo_actual; ?> 0.00</span>
                                             </div>
                                             <div
                                                 style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #dee2e6;">
                                                 <span style="font-weight: 500;">Descuento:</span>
-                                                <span style="font-weight: 500;">Bs. 0.00</span>
+                                                <span style="font-weight: 500;"><?php echo $simbolo_actual; ?> 0.00</span>
                                             </div>
                                             <div
                                                 style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #dee2e6;">
                                                 <span style="font-weight: 500;">Total Neto:</span>
-                                                <span class="total_bs" style="font-weight: 500;">Bs. 0.00</span>
+                                                <span class="total_local" style="font-weight: 500;"><?php echo $simbolo_actual; ?> 0.00</span>
                                             </div>
                                             <div style="display: flex; justify-content: space-between;">
                                                 <span style="font-weight: 600;">Total a Pagar:</span>
-                                                <span class="total_bs" style="font-weight: 600;">Bs. 0.00</span>
+                                                <span class="total_local" style="font-weight: 600;"><?php echo $simbolo_actual; ?> 0.00</span>
                                             </div>
                                         </div>
                                     </div>
@@ -215,5 +249,10 @@
     <!-- AdminLTE App -->
     <script src="./public/dist/js/app.min.js" type="text/javascript"></script>
 
+    <script>
+        // Pasar la moneda local y símbolo a JavaScript
+        var monedaLocal = '<?php echo $moneda_local; ?>';
+        var simboloMoneda = '<?php echo $simbolo_actual; ?>';
+    </script>
     <script src="./js/factura.js"></script>
 </body>
