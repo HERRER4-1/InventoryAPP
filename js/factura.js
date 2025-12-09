@@ -7,25 +7,23 @@ var $contenedor_productos = $("#cuerpo_tabla_productos"),
     LIMITE = 17,
     deuda = 0,
     abono_verde = 0,
-    abono_bs = 0,
     cliente,
     ci = 0,
     telefono = 0;
 
-var precioVerde = $("#dolar").text();
+var precioVerde = parseFloat($("#dolar").text().replace(/,/g, '')) || 1;
 
 function Producto(numero, nombre) {
  this.numero = numero;
  this.nombre = nombre;
 }
 
-function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, total_bs, metodo_pago, usuario, familia, utilidad) {
+function Venta(numero_venta, fecha, nombre_producto, numero_productos, total, metodo_pago, usuario, familia, utilidad) {
     this.numero_venta = numero_venta;
     this.fecha = fecha;
     this.lista_productos = [];
     this.numero_productos = parseFloat(numero_productos);
     this.total = total;
-    this.total_bs = total_bs;
     this.lista_productos.push(new Producto(numero_productos, nombre_producto));
     this.metodo_pago = metodo_pago;
     this.usuario = usuario;
@@ -162,12 +160,15 @@ function dibuja_tabla_creditos(ventas) {
         $("#numero_venta").html(ventas[i].numero_venta);
         $("#fecha").html(ventas[i].fecha);
         $(".vendedor").html(ventas[i].usuario);
-        $(".total_bs").html("Bs. " + ventas[i].total_bs);
+        // Mostrar total convertido a moneda local usando la tasa actual
+        var totalRaw = parseFloat(ventas[i].total) || 0;
+        var totalConverted = (totalRaw * precioVerde) || 0;
+        $(".total_local").html(simboloMoneda + " " + totalConverted.toFixed(2));
         var nombre   = ventas[i].nombre_producto,
             numero   = ventas[i].numero_productos,
-            precio   = ventas[i].precio_venta,
-            total    = ventas[i].total,
-            precio_v = precio*precioVerde,
+            precio   = parseFloat(ventas[i].precio_venta) || 0,
+            total    = totalRaw,
+            precio_v = precio * precioVerde,
             total_p  = precio_v * numero;
         $contenedor_productos
             .append(
@@ -175,9 +176,8 @@ function dibuja_tabla_creditos(ventas) {
                     .append(
                         $('<td class="text-right">').html(ventas[i].numero_productos),
                         $('<td style="word-wrap: break-word; white-space: normal;">').html(nombre),
-                        $('<td class="text-right">').html("$ " + total/numero),
-                        $('<td class="text-right">').html("Bs. " + (precio*precioVerde).toFixed(2)),
-                        $('<td class="text-right">').html("Bs. " + (total_p).toFixed(2))
+                        $('<td class="text-right">').html(simboloMoneda + " " + (precio_v).toFixed(2)),
+                        $('<td class="text-right">').html(simboloMoneda + " " + (total_p).toFixed(2))
                     )
             );
     }

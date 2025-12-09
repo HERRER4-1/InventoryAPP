@@ -1,7 +1,7 @@
 var $mostrar_resultados = $("#modal_mostrar_resultados"),
     $contenedor_productos = $("#cuerpo_tabla_productos"),
     OFFSET = 0,
-    LIMITE = 7,
+    LIMITE = 10,
     id_temporal_ayudante = undefined,
     esta_editando = undefined,
     tooltip_esta_mostrado = undefined,
@@ -173,9 +173,15 @@ function consultar_cantidad_producto() {
 }
 
 function consultar_numero_total_productos() {
+    var callback = (arguments.length > 0 && typeof arguments[0] === 'function') ? arguments[0] : null;
     $.post('./modulos/inventario/consultar_numero_total_productos.php', function (respuesta) {
         respuesta = JSON.parse(respuesta);
         numero_total_productos = respuesta;
+
+        // SIEMPRE renderizar paginación si hay productos
+        renderPagination(numero_total_productos);
+
+        if (callback) callback();
     });
 }
 
@@ -220,8 +226,9 @@ function llenar_formulario_para_editar(datos_producto) {
     console.log("Formulario listo para editar. Cantidad actual:", ayudante_cantidad);
 }
 
-function buscar_producto(busqueda) {
-    OFFSET = 0;
+function buscar_producto(busqueda, mantenerOffset = false) {
+    // Si mantenemos offset es porque venimos de paginación; en otro caso reiniciamos al inicio
+    if (!mantenerOffset) OFFSET = 0;
     esta_buscando = true;
 
     $.post('./modulos/inventario/buscar_producto.php', {
@@ -230,8 +237,11 @@ function buscar_producto(busqueda) {
         offset: OFFSET
     }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
-        consultar_numero_total_productos_busqueda();
         dibujar_todos_los_productos(respuesta);
+        // Pedimos total y renderizamos la paginación
+        consultar_numero_total_productos_busqueda(function () {
+            renderPagination(numero_total_productos);
+        });
     });
 }
 
@@ -366,6 +376,7 @@ function escuchar_elementos() {
                 buscar_producto(busquedaActual);
             } else {
                 esta_buscando = false;
+                OFFSET = 0; // reset to first page when switching back to full list
                 consultar_todos_los_productos();
             }
             busqueda_anterior = busquedaActual;
@@ -382,6 +393,7 @@ function escuchar_elementos() {
                 buscar_producto(busquedaActual);
             } else {
                 esta_buscando = false;
+                OFFSET = 0; // reset to first page when switching back to full list
                 consultar_todos_los_productos();
             }
             busqueda_anterior = busquedaActual;
@@ -389,29 +401,7 @@ function escuchar_elementos() {
     });
 
 
-    $(document).on("click", "#cargar_productos_nuevos", function (evento) {
-        if (OFFSET - LIMITE > 0) {
-            OFFSET = OFFSET - LIMITE;
-        } else {
-            OFFSET = 0;
-        }
-        if (esta_buscando === true) {
-            buscar_producto($("#buscar_producto").val());
-        } else {
-            consultar_todos_los_productos();
-        }
-    });
-
-    $(document).on("click", "#cargar_productos_antiguos", function (evento) {
-        if (OFFSET + LIMITE < numero_total_productos) {
-            OFFSET = OFFSET + LIMITE;
-        }
-        if (esta_buscando === true) {
-            buscar_producto($("#buscar_producto").val());
-        } else {
-            consultar_todos_los_productos();
-        }
-    });
+    // Legacy previous/next buttons removed; pagination handled by #pagination_inventory
 
     $(document).on("click", ".eliminar, .editar, .agregar-piezas, .dar-baja", function () {
         $("button[data-toggle='tooltip']").tooltip("hide");
@@ -649,12 +639,14 @@ function dibujar_todos_los_productos(productos) {
     $contenedor_productos.empty();
 
     if (productos.length <= 0) {
-        $("#cargar_productos_nuevos, #cargar_productos_antiguos").hide();
+        // Ocultar paginación cuando no hay productos
+        $("#pagination_inventory").closest('nav').hide();
+
         var html_contenedor = "<tr><td colspan='11'>"
             + "<h2 class='text-center'>"
             + "<i class='fa fa-4x fa-archive'></i><br>"
             + "Todavía no hay productos <br>"
-            + "<small>Agrega unos con el formulario de la izquierda</small></h2>"
+            + "<small>Agrega unos con el botón 'Agregar Producto'</small></h2>"
             + "</td></tr>";
 
         if (esta_buscando === true) {
@@ -676,7 +668,8 @@ function dibujar_todos_los_productos(productos) {
         return;
     }
 
-    $("#cargar_productos_nuevos, #cargar_productos_antiguos").show();
+    // Siempre mostrar la paginación si hay productos (aunque sea 1)
+    $("#pagination_inventory").closest('nav').show();
     $contenedor_productos.parent().find("thead").show();
     $("#buscar_producto").prop("disabled", false);
 
@@ -888,6 +881,10 @@ function insertar_producto_modal() {
                                 $("#modal_mostrar_utilidad").hide().text("").parent().hide();
 
                                 // Actualizar la tabla de productos
+                                // Si se insertó un producto nuevo (no edición), volver a la primera página
+                                if (!esta_editando) {
+                                    OFFSET = 0;
+                                }
                                 consultar_todos_los_productos();
 
                                 // Mostrar alerta de éxito en la página principal
@@ -1075,9 +1072,11 @@ function limpiar_formulario_modal() {
 }
 
 function consultar_numero_total_productos_busqueda() {
+    var callback = (arguments.length > 0 && typeof arguments[0] === 'function') ? arguments[0] : null;
     $.post('./modulos/inventario/consultar_numero_total_productos_busqueda.php', { busqueda: $("#buscar_producto").val() }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         numero_total_productos = respuesta;
+        if (callback) callback();
     });
 }
 
@@ -1088,6 +1087,92 @@ function consultar_todos_los_productos() {
     }, function (respuesta) {
         respuesta = JSON.parse(respuesta);
         dibujar_todos_los_productos(respuesta);
-        consultar_numero_total_productos();
+        // Obtener el total y renderizar paginación
+        consultar_numero_total_productos(function () {
+            renderPagination(numero_total_productos);
+        });
     });
 }
+
+// Render pagination UI into #pagination_inventory (always visible)
+// Render pagination UI into #pagination_inventory
+function renderPagination(totalItems) {
+    var $container = $("#pagination_inventory");
+    $container.empty();
+
+    // Si no hay productos o el total es menor o igual al límite por página
+    // pero aún así queremos mostrar la paginación si hay al menos 1 producto
+    if (!totalItems || totalItems <= 0) {
+        $container.closest('nav').hide();
+        return;
+    }
+
+    var totalPages = Math.max(1, Math.ceil(totalItems / LIMITE));
+    var currentPage = Math.min(Math.max(1, Math.floor(OFFSET / LIMITE) + 1), totalPages);
+
+    // Solo mostrar paginación si hay más de 1 página
+    // PERO: Siempre queremos que sea visible si hay al menos 1 producto
+    // Así que la mostramos incluso con 1 página
+    if (totalPages <= 1) {
+        // Aún así mostramos la paginación con solo la página 1 activa
+        $container.append('<li class="page-item active"><a class="page-link" href="#" data-page="1">1</a></li>');
+        $container.closest('nav').show();
+        return;
+    }
+
+    // Si hay más de una página, mostrar paginación completa
+    $container.closest('nav').show();
+
+    // Previous button
+    var prevDisabled = (currentPage <= 1) ? ' disabled' : '';
+    $container.append('<li class="page-item' + prevDisabled + '"><a class="page-link" href="#" data-page="' + (currentPage - 1) + '" aria-label="Anterior"><span aria-hidden="true">&laquo;</span></a></li>');
+
+    // Page numbers
+    var maxButtons = 5; // Máximo de botones a mostrar
+    var startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+    var endPage = Math.min(totalPages, startPage + maxButtons - 1);
+
+    // Ajustar si no estamos mostrando suficientes botones
+    if (endPage - startPage < maxButtons - 1) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+    }
+
+    // Primera página si no está en el rango
+    if (startPage > 1) {
+        $container.append('<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>');
+        if (startPage > 2) {
+            $container.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        }
+    }
+
+    // Números de página
+    for (var p = startPage; p <= endPage; p++) {
+        var active = (p === currentPage) ? ' active' : '';
+        $container.append('<li class="page-item' + active + '"><a class="page-link" href="#" data-page="' + p + '">' + p + '</a></li>');
+    }
+
+    // Última página si no está en el rango
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            $container.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        }
+        $container.append('<li class="page-item"><a class="page-link" href="#" data-page="' + totalPages + '">' + totalPages + '</a></li>');
+    }
+
+    // Next button
+    var nextDisabled = (currentPage >= totalPages) ? ' disabled' : '';
+    $container.append('<li class="page-item' + nextDisabled + '"><a class="page-link" href="#" data-page="' + (currentPage + 1) + '" aria-label="Siguiente"><span aria-hidden="true">&raquo;</span></a></li>');
+}
+
+// Handle pagination clicks (delegated)
+$(document).on('click', '#pagination_inventory .page-link', function (e) {
+    e.preventDefault();
+    var page = parseInt($(this).data('page'), 10);
+    if (!page || page < 1) return;
+    OFFSET = (page - 1) * LIMITE;
+    if (esta_buscando === true) {
+        buscar_producto($("#buscar_producto").val(), true);
+    } else {
+        consultar_todos_los_productos();
+    }
+});

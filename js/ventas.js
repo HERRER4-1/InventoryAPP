@@ -553,7 +553,7 @@ function escuchar_elementos() {
         var cambio = pago - total;
 
         if (cambio >= 0 && !isNaN(pago)) {
-            $("#contenedor_cambio_bs").text(simboloMoneda + " " + (cambio).toFixed(2)).parent().show();
+            $("#contenedor_cambio_local").text(simboloMoneda + " " + (cambio).toFixed(2)).parent().show();
         } else {
             $(".contenedor_cambio").parent().hide();
         }

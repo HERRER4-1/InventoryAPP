@@ -136,9 +136,9 @@
                                     <select class="form-control" id="metodo_pago">
                                         <option value="0">&nbsp; <?php echo $simbolo_actual; ?> &nbsp;&nbsp;&nbsp;
                                             Efectivo</option>
-                                        <option value="1">Bs. &nbsp; Efectivo</option>
-                                        <option value="2" selected="true">Bs. &nbsp; Tarjeta</option>
-                                        <option value="3">Bs. &nbsp; Pago Movil</option>
+                                        <option value="1"><?php echo $simbolo_actual; ?> &nbsp; Efectivo</option>
+                                        <option value="2" selected="true"><?php echo $simbolo_actual; ?> &nbsp; Tarjeta</option>
+                                        <option value="3"><?php echo $simbolo_actual; ?> &nbsp; Pago Movil</option>
                                         <option value="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Crédito
                                         </option>
                                     </select>
@@ -178,7 +178,7 @@
                         </div>
                         <div class="col-sm-6 text-center">
                             <h2 hidden="hidden">Cambio: <span class="contenedor_cambio"
-                                    id="contenedor_cambio_bs"></span></h2>
+                                    id="contenedor_cambio_local"></span></h2>
                         </div>
                         <div class="col-sm-6 text-center">
                             <h2 hidden="hidden">Cambio: <span class="contenedor_cambio"
