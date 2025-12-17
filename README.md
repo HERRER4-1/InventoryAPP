@@ -66,7 +66,8 @@ InventoryAPP es una aplicación web para la gestión de inventario, ventas, gast
 
 5. Inicie sesión con las credenciales predeterminadas:
    ```
-   Usuario: parzibyte
+   Usuario: admin
+   Contraseña: admin
    ```
 
 ## Estructura del Proyecto
