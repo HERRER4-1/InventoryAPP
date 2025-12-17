@@ -24,24 +24,16 @@
                             </div>
                             <div class="box-body">
                                 <div class="row">
-                                    <div class="col-md-3">
+                                    <div class="col-md-5">
                                         <div class="form-group">
                                             <label>Fecha Inicial</label>
                                             <input id="fecha_inicio" type="datetime-local" class="form-control">
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-5">
                                         <div class="form-group">
                                             <label>Fecha Final</label>
                                             <input id="fecha_fin" type="datetime-local" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label>Filtrar por Familia</label>
-                                            <select class="form-control" name="familia" id="familia">
-                                                <option value="*">Todas las familias</option>
-                                            </select>
                                         </div>
                                     </div>
                                 </div>
